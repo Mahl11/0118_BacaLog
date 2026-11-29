@@ -1,17 +1,23 @@
 package com.example.bacalog.viewmodel
 
+import android.content.Context
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.bacalog.data.local.LocalPdfHelper
+import com.example.bacalog.data.local.PdfSaveResult
 import com.example.bacalog.data.model.BacaanDto
 import com.example.bacalog.data.model.KategoriDto
 import com.example.bacalog.data.repository.BacaanRepository
 import com.example.bacalog.data.repository.KategoriRepository
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 sealed interface BacaanUiState {
     object Loading : BacaanUiState
@@ -22,7 +28,8 @@ sealed interface BacaanUiState {
 
 class BacaanViewModel(
     private val bacaanRepository: BacaanRepository,
-    private val kategoriRepository: KategoriRepository
+    private val kategoriRepository: KategoriRepository,
+    private val appContext: Context
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<BacaanUiState>(BacaanUiState.Loading)
@@ -56,15 +63,61 @@ class BacaanViewModel(
     private val _snackbarMessage = MutableStateFlow<String?>(null)
     val snackbarMessage: StateFlow<String?> = _snackbarMessage.asStateFlow()
 
+    private val _attachedPdfIds = MutableStateFlow<Set<Int>>(emptySet())
+    val attachedPdfIds: StateFlow<Set<Int>> = _attachedPdfIds.asStateFlow()
+
+    private val _isAttachingPdf = MutableStateFlow(false)
+    val isAttachingPdf: StateFlow<Boolean> = _isAttachingPdf.asStateFlow()
+
     private var searchJob: Job? = null
 
     init {
+        refreshAttachedPdfs()
         loadKategori()
         loadBacaan()
     }
 
     fun resetSnackbarMessage() {
         _snackbarMessage.value = null
+    }
+
+    fun refreshAttachedPdfs() {
+        _attachedPdfIds.value = LocalPdfHelper.getAttachedBacaanIds(appContext)
+    }
+
+    fun attachPdf(bacaan: BacaanDto, uri: Uri) {
+        if (_isAttachingPdf.value) return
+        _isAttachingPdf.value = true
+        viewModelScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                LocalPdfHelper.savePdfFromUri(appContext, bacaan.id, uri)
+            }
+            _isAttachingPdf.value = false
+            when (result) {
+                is PdfSaveResult.Success -> {
+                    refreshAttachedPdfs()
+                    _snackbarMessage.value =
+                        "PDF terlampir (${result.info.pageCount} hal, ${result.info.formattedSize})"
+                }
+                is PdfSaveResult.Error -> {
+                    _snackbarMessage.value = result.message
+                }
+            }
+        }
+    }
+
+    fun removePdf(bacaan: BacaanDto) {
+        viewModelScope.launch {
+            val deleted = withContext(Dispatchers.IO) {
+                LocalPdfHelper.deletePdf(appContext, bacaan.id)
+            }
+            refreshAttachedPdfs()
+            _snackbarMessage.value = if (deleted) {
+                "Lampiran PDF untuk \"${bacaan.judul}\" berhasil dihapus"
+            } else {
+                "Gagal menghapus lampiran PDF"
+            }
+        }
     }
 
     fun loadKategori() {
@@ -89,6 +142,7 @@ class BacaanViewModel(
                 statusBaca = filterStatus
             )
             result.onSuccess { data ->
+                refreshAttachedPdfs()
                 if (data.isEmpty()) {
                     _uiState.value = BacaanUiState.Empty
                 } else {
@@ -206,6 +260,8 @@ class BacaanViewModel(
         viewModelScope.launch {
             val result = bacaanRepository.deleteBacaan(target.id)
             result.onSuccess {
+                LocalPdfHelper.deletePdf(appContext, target.id)
+                refreshAttachedPdfs()
                 closeDeleteDialog()
                 _snackbarMessage.value = "Bahan bacaan berhasil dihapus"
                 loadBacaan()

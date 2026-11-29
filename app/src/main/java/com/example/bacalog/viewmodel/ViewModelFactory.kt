@@ -34,7 +34,11 @@ class ViewModelFactory(private val context: Context) : ViewModelProvider.Factory
             modelClass.isAssignableFrom(BacaanViewModel::class.java) -> {
                 val bacaanRepository = BacaanRepository(apiService)
                 val kategoriRepository = KategoriRepository(apiService)
-                BacaanViewModel(bacaanRepository, kategoriRepository) as T
+                BacaanViewModel(bacaanRepository, kategoriRepository, appContext) as T
+            }
+            modelClass.isAssignableFrom(PdfViewerViewModel::class.java) -> {
+                val progresRepository = ProgresRepository(apiService)
+                PdfViewerViewModel(progresRepository) as T
             }
             modelClass.isAssignableFrom(ProgresViewModel::class.java) -> {
                 val progresRepository = ProgresRepository(apiService)
