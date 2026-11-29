@@ -193,7 +193,8 @@ class BacaanViewModel(
         judul: String,
         penulisSumber: String,
         totalHalamanStr: String,
-        statusBaca: String
+        statusBaca: String,
+        pendingPdfUri: Uri? = null
     ) {
         if (kategoriId == null || kategoriId <= 0) {
             _dialogError.value = "Pilih kategori topik terlebih dahulu"
@@ -234,10 +235,25 @@ class BacaanViewModel(
                 )
             }
 
-            result.onSuccess {
+            result.onSuccess { response ->
                 val action = if (target == null) "ditambahkan" else "diperbarui"
-                closeAddEditDialog()
-                _snackbarMessage.value = "Bahan bacaan berhasil $action"
+                val savedId = target?.id ?: response.id
+                if (pendingPdfUri != null && savedId != null && savedId > 0) {
+                    val pdfResult = withContext(Dispatchers.IO) {
+                        LocalPdfHelper.savePdfFromUri(appContext, savedId, pendingPdfUri)
+                    }
+                    refreshAttachedPdfs()
+                    closeAddEditDialog()
+                    _snackbarMessage.value = when (pdfResult) {
+                        is PdfSaveResult.Success ->
+                            "Bahan bacaan & PDF disimpan (${pdfResult.info.pageCount} hal)"
+                        is PdfSaveResult.Error ->
+                            "Bacaan tersimpan, namun lampiran PDF gagal: ${pdfResult.message}"
+                    }
+                } else {
+                    closeAddEditDialog()
+                    _snackbarMessage.value = "Bahan bacaan berhasil $action"
+                }
                 loadBacaan()
             }.onFailure { throwable ->
                 _dialogError.value = throwable.message ?: "Gagal menyimpan bahan bacaan"

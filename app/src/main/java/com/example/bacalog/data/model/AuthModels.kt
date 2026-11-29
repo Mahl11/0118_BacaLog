@@ -39,5 +39,6 @@ data class UserDto(
 
 data class GenericResponse(
     @SerializedName("status") val status: String,
-    @SerializedName("message") val pesan: String
+    @SerializedName("message") val pesan: String,
+    @SerializedName("id") val id: Int? = null
 )

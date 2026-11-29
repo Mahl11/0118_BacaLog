@@ -18,9 +18,22 @@ data class LocalPdfInfo(
     val pageCount: Int
 )
 
+data class PdfPreviewInfo(
+    val displayName: String,
+    val cleanTitle: String,
+    val pageCount: Int,
+    val fileSizeBytes: Long,
+    val formattedSize: String
+)
+
 sealed class PdfSaveResult {
     data class Success(val info: LocalPdfInfo) : PdfSaveResult()
     data class Error(val message: String) : PdfSaveResult()
+}
+
+sealed class PdfInspectResult {
+    data class Valid(val info: PdfPreviewInfo) : PdfInspectResult()
+    data class Error(val message: String) : PdfInspectResult()
 }
 
 /**
@@ -54,6 +67,73 @@ object LocalPdfHelper {
             safeBytes < 1024L * 1024L -> String.format(Locale.US, "%.1f KB", safeBytes / 1024f)
             else -> String.format(Locale.US, "%.1f MB", safeBytes / (1024f * 1024f))
         }
+    }
+
+    fun cleanTitleFromFileName(fileName: String): String {
+        val withoutExt = fileName.trim().replace(Regex("""(?i)\.pdf$"""), "")
+        return withoutExt
+            .replace('_', ' ')
+            .replace('-', ' ')
+            .replace(Regex("""\s+"""), " ")
+            .trim()
+    }
+
+    fun inspectPdfUri(context: Context, uri: Uri): PdfInspectResult {
+        val resolver = context.contentResolver
+        val (displayName, reportedSize) = queryUriMetadata(context, uri)
+        if (reportedSize != null && reportedSize > MAX_PDF_SIZE_BYTES) {
+            return PdfInspectResult.Error(
+                "Ukuran berkas melebihi batas maksimal 50 MB. Kompres atau pilih berkas yang lebih kecil."
+            )
+        }
+        if (reportedSize != null && reportedSize <= 0L) {
+            return PdfInspectResult.Error("Berkas PDF kosong atau tidak dapat dibaca.")
+        }
+
+        val header = ByteArray(4)
+        val headerRead = try {
+            resolver.openInputStream(uri)?.use { it.read(header) } ?: 0
+        } catch (_: SecurityException) {
+            return PdfInspectResult.Error("Akses ke berkas PDF ditolak oleh sistem.")
+        } catch (_: Exception) {
+            0
+        }
+        if (headerRead < 4 || !isPdfMagicHeader(header)) {
+            return PdfInspectResult.Error("Berkas yang dipilih bukan dokumen PDF yang valid.")
+        }
+
+        val pageCount = try {
+            val pfd = resolver.openFileDescriptor(uri, "r")
+                ?: return PdfInspectResult.Error("Berkas PDF tidak dapat dibuka untuk diperiksa.")
+            pfd.use { descriptor ->
+                PdfRenderer(descriptor).use { renderer ->
+                    renderer.pageCount
+                }
+            }
+        } catch (_: SecurityException) {
+            return PdfInspectResult.Error(
+                "Berkas PDF dilindungi kata sandi sehingga tidak dapat ditampilkan di aplikasi."
+            )
+        } catch (_: Exception) {
+            return PdfInspectResult.Error("Berkas PDF rusak atau tidak memiliki halaman yang dapat dibaca.")
+        }
+
+        if (pageCount <= 0) {
+            return PdfInspectResult.Error("Berkas PDF tidak memiliki halaman yang dapat dibaca.")
+        }
+
+        val resolvedSize = reportedSize ?: 0L
+        val safeName = displayName.ifBlank { "dokumen.pdf" }
+        val cleanTitle = cleanTitleFromFileName(safeName).ifBlank { "Dokumen PDF" }
+        return PdfInspectResult.Valid(
+            PdfPreviewInfo(
+                displayName = safeName,
+                cleanTitle = cleanTitle,
+                pageCount = pageCount,
+                fileSizeBytes = resolvedSize,
+                formattedSize = if (resolvedSize > 0L) formatFileSize(resolvedSize) else "PDF Valid"
+            )
+        )
     }
 
     fun getPdfDir(context: Context): File {
@@ -200,15 +280,30 @@ object LocalPdfHelper {
     }
 
     private fun queryUriFileSize(context: Context, uri: Uri): Long? {
+        return queryUriMetadata(context, uri).second
+    }
+
+    private fun queryUriMetadata(context: Context, uri: Uri): Pair<String, Long?> {
         return try {
-            context.contentResolver.query(uri, arrayOf(OpenableColumns.SIZE), null, null, null)?.use { cursor ->
+            context.contentResolver.query(
+                uri,
+                arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE),
+                null,
+                null,
+                null
+            )?.use { cursor ->
                 if (cursor.moveToFirst()) {
-                    val idx = cursor.getColumnIndex(OpenableColumns.SIZE)
-                    if (idx >= 0 && !cursor.isNull(idx)) cursor.getLong(idx) else null
-                } else null
-            }
+                    val nameIdx = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                    val sizeIdx = cursor.getColumnIndex(OpenableColumns.SIZE)
+                    val name = if (nameIdx >= 0 && !cursor.isNull(nameIdx)) cursor.getString(nameIdx) else ""
+                    val size = if (sizeIdx >= 0 && !cursor.isNull(sizeIdx)) cursor.getLong(sizeIdx) else null
+                    name to size
+                } else {
+                    "" to null
+                }
+            } ?: ("" to null)
         } catch (_: Exception) {
-            null
+            "" to null
         }
     }
 }

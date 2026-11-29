@@ -32,4 +32,16 @@ class LocalPdfHelperTest {
         assertEquals("2.0 KB", LocalPdfHelper.formatFileSize(2048L))
         assertEquals("5.0 MB", LocalPdfHelper.formatFileSize(5L * 1024L * 1024L))
     }
+
+    @Test
+    fun `cleanTitleFromFileName merapikan nama file PDF menjadi judul bacaan bersih`() {
+        assertEquals(
+            "Slide Pertemuan 10 Compose Navigation",
+            LocalPdfHelper.cleanTitleFromFileName("Slide_Pertemuan-10_Compose  Navigation.PDF")
+        )
+        assertEquals(
+            "Artikel Arsitektur MVVM",
+            LocalPdfHelper.cleanTitleFromFileName("Artikel-Arsitektur_MVVM.pdf")
+        )
+    }
 }
