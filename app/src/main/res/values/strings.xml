@@ -264,4 +264,21 @@
     <string name="desc_hapus_laporan">Hapus berkas laporan</string>
     <string name="desc_lihat_laporan">Lihat isi berkas laporan</string>
     <string name="status_mengekspor">Sedang membuat berkas laporan...</string>
+
+    <!-- Fitur Lampiran & Pembaca PDF Lokal In-App -->
+    <string name="pdf_btn_lampirkan">Lampirkan PDF (Maks. 50 MB)</string>
+    <string name="pdf_btn_buka">Buka PDF</string>
+    <string name="pdf_btn_ganti">Ganti lampiran PDF</string>
+    <string name="pdf_btn_hapus">Hapus lampiran PDF</string>
+    <string name="pdf_hapus_konfirmasi_judul">Hapus Lampiran PDF?</string>
+    <string name="pdf_hapus_konfirmasi_pesan">Berkas PDF lokal untuk \"%1$s\" akan dihapus dari penyimpanan internal aplikasi. Data bacaan di server tetap tersimpan.</string>
+    <string name="pdf_viewer_halaman_format">Halaman %1$d / %2$d</string>
+    <string name="pdf_viewer_catat_progres">Catat Progres Hal. %1$d</string>
+    <string name="pdf_viewer_dialog_judul">Catat Progres Membaca</string>
+    <string name="pdf_viewer_reset_zoom">Reset Zoom</string>
+    <string name="pdf_viewer_sebelumnya">Halaman sebelumnya</string>
+    <string name="pdf_viewer_berikutnya">Halaman berikutnya</string>
+    <string name="pdf_viewer_tidak_ditemukan">Berkas PDF lokal tidak ditemukan. Silakan lampirkan ulang dari halaman Bahan Bacaan.</string>
+    <string name="pdf_viewer_gagal_buka">Berkas PDF gagal dibuka. Pastikan berkas tidak rusak atau terkunci kata sandi.</string>
+    <string name="pdf_viewer_ringkasan_hint">Tulis ringkasan singkat materi sampai halaman ini...</string>
 </resources>
