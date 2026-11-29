@@ -222,36 +222,46 @@ fun ProgresListScreen(
                             .padding(dimensionResource(R.dimen.padding_large)),
                         contentAlignment = Alignment.Center
                     ) {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(dimensionResource(R.dimen.card_corner_radius)),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                         ) {
-                            Icon(
-                                imageVector = if (searchQuery.isBlank()) Icons.AutoMirrored.Filled.MenuBook else Icons.Default.Search,
-                                contentDescription = null,
-                                modifier = Modifier.size(64.dp),
-                                tint = MaterialTheme.colorScheme.outline
-                            )
-                            Text(
-                                text = if (searchQuery.isBlank()) {
-                                    stringResource(R.string.progres_kosong_judul)
-                                } else {
-                                    stringResource(R.string.progres_tidak_ditemukan)
-                                },
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Text(
-                                text = if (searchQuery.isBlank()) {
-                                    stringResource(R.string.progres_kosong_desc)
-                                } else {
-                                    stringResource(R.string.progres_tidak_ditemukan_desc)
-                                },
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                textAlign = TextAlign.Center
-                            )
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(dimensionResource(R.dimen.padding_large)),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
+                            ) {
+                                Icon(
+                                    imageVector = if (searchQuery.isBlank()) Icons.AutoMirrored.Filled.MenuBook else Icons.Default.Search,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(56.dp),
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
+                                Text(
+                                    text = if (searchQuery.isBlank()) {
+                                        stringResource(R.string.progres_kosong_judul)
+                                    } else {
+                                        stringResource(R.string.progres_tidak_ditemukan)
+                                    },
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = if (searchQuery.isBlank()) {
+                                        stringResource(R.string.progres_kosong_desc)
+                                    } else {
+                                        stringResource(R.string.progres_tidak_ditemukan_desc)
+                                    },
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    textAlign = TextAlign.Center
+                                )
+                            }
                         }
                     }
                 }
@@ -606,37 +616,25 @@ fun AddEditProgresDialog(
                     }
                 }
 
-                // Dropdown Pemilihan Bahan Bacaan
-                Text(
-                    text = stringResource(R.string.progres_bacaan_label),
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.SemiBold
-                )
-
+                // Dropdown Pemilihan Bahan Bacaan (Seragam OutlinedTextField)
                 Box(modifier = Modifier.fillMaxWidth()) {
-                    OutlinedButton(
-                        onClick = { dropdownExpanded = true },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(dimensionResource(R.dimen.input_corner_radius))
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = selectedBacaanTitle,
-                                style = MaterialTheme.typography.bodyMedium,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f)
-                            )
-                            Icon(
-                                imageVector = Icons.Default.ArrowDropDown,
-                                contentDescription = null
-                            )
-                        }
-                    }
+                    OutlinedTextField(
+                        value = selectedBacaanTitle,
+                        onValueChange = {},
+                        readOnly = true,
+                        singleLine = true,
+                        label = { Text(stringResource(R.string.progres_bacaan_label)) },
+                        trailingIcon = {
+                            IconButton(onClick = { dropdownExpanded = !dropdownExpanded }) {
+                                Icon(
+                                    imageVector = Icons.Default.ArrowDropDown,
+                                    contentDescription = null
+                                )
+                            }
+                        },
+                        shape = RoundedCornerShape(dimensionResource(R.dimen.input_corner_radius)),
+                        modifier = Modifier.fillMaxWidth()
+                    )
 
                     DropdownMenu(
                         expanded = dropdownExpanded,

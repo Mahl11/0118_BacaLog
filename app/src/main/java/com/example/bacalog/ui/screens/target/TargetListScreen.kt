@@ -535,7 +535,8 @@ fun TargetItemCard(
                     .fillMaxWidth()
                     .height(6.dp),
                 color = if (isTercapai) SuccessGreen else MaterialTheme.colorScheme.primary,
-                trackColor = MaterialTheme.colorScheme.surfaceVariant
+                trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                drawStopIndicator = {}
             )
 
             Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
@@ -655,35 +656,25 @@ fun TargetFormDialog(
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
             ) {
-                // Dropdown Pilihan Bahan Bacaan
-                Text(
-                    text = stringResource(R.string.target_bacaan_label),
-                    style = MaterialTheme.typography.bodySmall,
-                    fontWeight = FontWeight.SemiBold
-                )
+                // Dropdown Pilihan Bahan Bacaan (Seragam OutlinedTextField)
                 Box(modifier = Modifier.fillMaxWidth()) {
-                    OutlinedButton(
-                        onClick = { isBacaanDropdownExpanded = true },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(dimensionResource(R.dimen.input_corner_radius))
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = selectedBacaanTitle,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f)
-                            )
-                            Icon(
-                                imageVector = Icons.Default.ArrowDropDown,
-                                contentDescription = null
-                            )
-                        }
-                    }
+                    OutlinedTextField(
+                        value = selectedBacaanTitle,
+                        onValueChange = {},
+                        readOnly = true,
+                        singleLine = true,
+                        label = { Text(text = stringResource(R.string.target_bacaan_label)) },
+                        trailingIcon = {
+                            IconButton(onClick = { isBacaanDropdownExpanded = !isBacaanDropdownExpanded }) {
+                                Icon(
+                                    imageVector = Icons.Default.ArrowDropDown,
+                                    contentDescription = null
+                                )
+                            }
+                        },
+                        shape = RoundedCornerShape(dimensionResource(R.dimen.input_corner_radius)),
+                        modifier = Modifier.fillMaxWidth()
+                    )
 
                     DropdownMenu(
                         expanded = isBacaanDropdownExpanded,
@@ -748,30 +739,25 @@ fun TargetFormDialog(
                     placeholder = stringResource(R.string.target_deadline_placeholder)
                 )
 
-                // Dropdown Status Target
-                Text(
-                    text = stringResource(R.string.target_status_label),
-                    style = MaterialTheme.typography.bodySmall,
-                    fontWeight = FontWeight.SemiBold
-                )
+                // Dropdown Status Target (Seragam OutlinedTextField)
                 Box(modifier = Modifier.fillMaxWidth()) {
-                    OutlinedButton(
-                        onClick = { isStatusDropdownExpanded = true },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(dimensionResource(R.dimen.input_corner_radius))
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(text = selectedStatus)
-                            Icon(
-                                imageVector = Icons.Default.ArrowDropDown,
-                                contentDescription = null
-                            )
-                        }
-                    }
+                    OutlinedTextField(
+                        value = selectedStatus,
+                        onValueChange = {},
+                        readOnly = true,
+                        singleLine = true,
+                        label = { Text(text = stringResource(R.string.target_status_label)) },
+                        trailingIcon = {
+                            IconButton(onClick = { isStatusDropdownExpanded = !isStatusDropdownExpanded }) {
+                                Icon(
+                                    imageVector = Icons.Default.ArrowDropDown,
+                                    contentDescription = null
+                                )
+                            }
+                        },
+                        shape = RoundedCornerShape(dimensionResource(R.dimen.input_corner_radius)),
+                        modifier = Modifier.fillMaxWidth()
+                    )
 
                     DropdownMenu(
                         expanded = isStatusDropdownExpanded,

@@ -157,13 +157,13 @@
     <string name="progres_edit_judul">Ubah Catatan Progres</string>
     <string name="progres_bacaan_label">Pilih Bahan Bacaan</string>
     <string name="progres_bacaan_pilih">Pilih Buku / Slide</string>
-    <string name="progres_tanggal_label">Tanggal Sesi Belajar (YYYY-MM-DD)</string>
+    <string name="progres_tanggal_label">Tanggal Sesi Belajar</string>
     <string name="progres_tanggal_placeholder">Contoh: 2026-11-23</string>
-    <string name="progres_halaman_label">Halaman / Slide Dicapai</string>
+    <string name="progres_halaman_label">Halaman Dicapai</string>
     <string name="progres_halaman_placeholder">Contoh: 15</string>
     <string name="progres_ringkasan_label">Ringkasan / Intisari Materi</string>
     <string name="progres_ringkasan_placeholder">Tulis pemahaman atau intisari materi yang kamu pelajari...</string>
-    <string name="progres_target_label">Target Harian (Slide/Hal)</string>
+    <string name="progres_target_label">Target Harian</string>
     <string name="progres_target_placeholder">Contoh: 15</string>
     <string name="progres_hapus_konfirmasi_judul">Hapus Catatan Progres?</string>
     <string name="progres_hapus_konfirmasi_pesan">Apakah Anda yakin ingin menghapus catatan progres belajar pada tanggal %1$s ini?</string>
@@ -190,7 +190,7 @@
     <string name="target_bacaan_pilih">Pilih Buku / Slide</string>
     <string name="target_halaman_label">Target Capaian Halaman</string>
     <string name="target_halaman_placeholder">Contoh: 35</string>
-    <string name="target_deadline_label">Tenggat Waktu / Deadline (YYYY-MM-DD)</string>
+    <string name="target_deadline_label">Tenggat Waktu / Deadline</string>
     <string name="target_deadline_placeholder">Contoh: 2026-11-30</string>
     <string name="target_status_label">Status Pencapaian</string>
     <string name="target_status_semua">Semua</string>
@@ -232,7 +232,7 @@
     <string name="fokus_materi_placeholder">Contoh: Jetpack Compose Navigation dan StateFlow</string>
     <string name="fokus_keterangan_label">Rencana / Catatan Tambahan (Opsional)</string>
     <string name="fokus_keterangan_placeholder">Contoh: Membaca dokumentasi resmi dan latihan arsitektur MVVM</string>
-    <string name="fokus_target_label">Target Selesai (YYYY-MM-DD)</string>
+    <string name="fokus_target_label">Target Selesai</string>
     <string name="fokus_target_placeholder">Contoh: 2026-11-30</string>
     <string name="fokus_status_label">Status Fokus</string>
     <string name="fokus_status_semua">Semua</string>

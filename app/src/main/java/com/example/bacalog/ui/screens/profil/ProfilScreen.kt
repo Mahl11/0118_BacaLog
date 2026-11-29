@@ -598,47 +598,54 @@ fun ProfilHeaderCard(
                 }
             }
 
-            // Tombol Ubah Profil & Tombol Keluar (Logout)
-            OutlinedButton(
-                onClick = onEditClick,
-                colors = ButtonDefaults.outlinedButtonColors(
-                    contentColor = MaterialTheme.colorScheme.primary
-                ),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.6f)),
-                shape = RoundedCornerShape(dimensionResource(R.dimen.button_corner_radius)),
-                modifier = Modifier.fillMaxWidth()
+            // Tombol Ubah Profil & Keluar Sejajar 1 Baris (Hemat Ruang Vertikal)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
             ) {
-                Icon(
-                    imageVector = Icons.Default.Edit,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(modifier = Modifier.width(dimensionResource(R.dimen.padding_small)))
-                Text(
-                    text = stringResource(R.string.profil_btn_edit),
-                    fontWeight = FontWeight.SemiBold
-                )
-            }
+                OutlinedButton(
+                    onClick = onEditClick,
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        contentColor = MaterialTheme.colorScheme.primary
+                    ),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.6f)),
+                    shape = RoundedCornerShape(dimensionResource(R.dimen.button_corner_radius)),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Edit,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = stringResource(R.string.profil_btn_edit),
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1
+                    )
+                }
 
-            OutlinedButton(
-                onClick = onLogoutClick,
-                colors = ButtonDefaults.outlinedButtonColors(
-                    contentColor = MaterialTheme.colorScheme.error
-                ),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.6f)),
-                shape = RoundedCornerShape(dimensionResource(R.dimen.button_corner_radius)),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ExitToApp,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(modifier = Modifier.width(dimensionResource(R.dimen.padding_small)))
-                Text(
-                    text = stringResource(R.string.btn_keluar_akun),
-                    fontWeight = FontWeight.SemiBold
-                )
+                OutlinedButton(
+                    onClick = onLogoutClick,
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        contentColor = MaterialTheme.colorScheme.error
+                    ),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.6f)),
+                    shape = RoundedCornerShape(dimensionResource(R.dimen.button_corner_radius)),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ExitToApp,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = stringResource(R.string.btn_keluar),
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1
+                    )
+                }
             }
         }
     }
@@ -949,6 +956,13 @@ fun AddEditFokusDialog(
                     onValueChange = { targetSelesai = it },
                     label = stringResource(R.string.fokus_target_label),
                     placeholder = stringResource(R.string.fokus_target_placeholder)
+                )
+
+                Text(
+                    text = stringResource(R.string.fokus_status_label),
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
                 Row(
