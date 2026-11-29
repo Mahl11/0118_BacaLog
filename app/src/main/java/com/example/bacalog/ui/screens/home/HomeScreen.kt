@@ -315,7 +315,7 @@ fun HomeScreen(
                 deskripsi = stringResource(R.string.menu_kategori_desc),
                 ikon = Icons.Default.Folder,
                 warnaIkon = MaterialTheme.colorScheme.primary,
-                warnaLatarIkon = MaterialTheme.colorScheme.primaryContainer,
+                warnaLatarIkon = IndigoPrimary.copy(alpha = 0.12f),
                 onClick = { onNavigate(Screen.Kategori.route) }
             )
 
@@ -324,7 +324,7 @@ fun HomeScreen(
                 deskripsi = stringResource(R.string.menu_target_desc),
                 ikon = Icons.Default.SportsScore,
                 warnaIkon = SuccessGreen,
-                warnaLatarIkon = MaterialTheme.colorScheme.surfaceVariant,
+                warnaLatarIkon = SuccessGreen.copy(alpha = 0.14f),
                 onClick = { onNavigate(Screen.Target.route) }
             )
 
@@ -333,7 +333,7 @@ fun HomeScreen(
                 deskripsi = stringResource(R.string.menu_laporan_desc),
                 ikon = Icons.Default.Save,
                 warnaIkon = MaterialTheme.colorScheme.primary,
-                warnaLatarIkon = MaterialTheme.colorScheme.primaryContainer,
+                warnaLatarIkon = IndigoSecondary.copy(alpha = 0.12f),
                 onClick = { onNavigate(Screen.Laporan.route) }
             )
 
@@ -342,7 +342,7 @@ fun HomeScreen(
                 deskripsi = stringResource(R.string.menu_bacaan_desc),
                 ikon = Icons.AutoMirrored.Filled.MenuBook,
                 warnaIkon = IndigoTertiary,
-                warnaLatarIkon = MaterialTheme.colorScheme.primaryContainer,
+                warnaLatarIkon = IndigoTertiary.copy(alpha = 0.14f),
                 onClick = { onNavigate(Screen.Bacaan.route) }
             )
 
@@ -351,7 +351,7 @@ fun HomeScreen(
                 deskripsi = stringResource(R.string.menu_progres_desc),
                 ikon = Icons.AutoMirrored.Filled.Assignment,
                 warnaIkon = WarningAmber,
-                warnaLatarIkon = MaterialTheme.colorScheme.surfaceVariant,
+                warnaLatarIkon = WarningAmber.copy(alpha = 0.14f),
                 onClick = { onNavigate(Screen.Progres.route) }
             )
 
@@ -360,7 +360,7 @@ fun HomeScreen(
                 deskripsi = stringResource(R.string.menu_profil_desc),
                 ikon = Icons.Default.Person,
                 warnaIkon = MaterialTheme.colorScheme.secondary,
-                warnaLatarIkon = MaterialTheme.colorScheme.surfaceVariant,
+                warnaLatarIkon = MaterialTheme.colorScheme.secondaryContainer,
                 onClick = { onNavigate(Screen.Profil.route) }
             )
         }

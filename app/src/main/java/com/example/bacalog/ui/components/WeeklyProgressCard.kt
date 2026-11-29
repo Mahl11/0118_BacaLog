@@ -106,18 +106,20 @@ fun WeeklyProgressCard(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Bottom
                         ) {
-                            Text(
-                                text = if (point.totalPages > 0) "${point.totalPages}" else "",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = if (isToday) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                fontWeight = if (isToday) FontWeight.Bold else FontWeight.Normal,
-                                maxLines = 1
-                            )
-                            Spacer(modifier = Modifier.height(2.dp))
+                            if (totalPages > 0) {
+                                Text(
+                                    text = if (point.totalPages > 0) "${point.totalPages}" else "",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = if (isToday) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    fontWeight = if (isToday) FontWeight.Bold else FontWeight.Normal,
+                                    maxLines = 1
+                                )
+                                Spacer(modifier = Modifier.height(2.dp))
+                            }
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(72.dp),
+                                    .height(if (totalPages > 0) 72.dp else 18.dp),
                                 contentAlignment = Alignment.BottomCenter
                             ) {
                                 val barModifier = if (point.totalPages > 0) {
