@@ -1,16 +1,20 @@
 package com.example.bacalog.ui.navigation
 
+import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.bacalog.ui.screens.auth.LoginScreen
 import com.example.bacalog.ui.screens.auth.RegisterScreen
 import com.example.bacalog.ui.screens.bacaan.BacaanListScreen
+import com.example.bacalog.ui.screens.bacaan.PdfViewerScreen
 import com.example.bacalog.ui.screens.home.HomeScreen
 import com.example.bacalog.ui.screens.kategori.KategoriListScreen
 import com.example.bacalog.ui.screens.laporan.LaporanLokalScreen
@@ -22,6 +26,7 @@ import com.example.bacalog.viewmodel.BacaanViewModel
 import com.example.bacalog.viewmodel.HomeViewModel
 import com.example.bacalog.viewmodel.KategoriViewModel
 import com.example.bacalog.viewmodel.LaporanViewModel
+import com.example.bacalog.viewmodel.PdfViewerViewModel
 import com.example.bacalog.viewmodel.ProfilViewModel
 import com.example.bacalog.viewmodel.ProgresViewModel
 import com.example.bacalog.viewmodel.TargetViewModel
@@ -103,6 +108,15 @@ fun AppNavGraph(
                             restoreState = true
                         }
                     }
+                },
+                onOpenPdf = { bacaan ->
+                    navController.navigate(
+                        Screen.PdfViewer.createRoute(
+                            bacaanId = bacaan.id,
+                            initialPage = bacaan.halamanTerakhir,
+                            judul = bacaan.judul
+                        )
+                    )
                 }
             )
         }
@@ -167,6 +181,28 @@ fun AppNavGraph(
             val laporanViewModel: LaporanViewModel = viewModel(factory = factory)
             LaporanLokalScreen(
                 viewModel = laporanViewModel,
+                onNavigateBack = { navController.popBackStack() }
+            )
+        }
+
+        composable(
+            route = Screen.PdfViewer.route,
+            arguments = listOf(
+                navArgument("bacaanId") { type = NavType.IntType },
+                navArgument("initialPage") { type = NavType.IntType },
+                navArgument("judul") { type = NavType.StringType }
+            )
+        ) { backStackEntry ->
+            val pdfViewerViewModel: PdfViewerViewModel = viewModel(factory = factory)
+            val bacaanId = backStackEntry.arguments?.getInt("bacaanId") ?: 0
+            val initialPage = backStackEntry.arguments?.getInt("initialPage") ?: 0
+            val rawJudul = backStackEntry.arguments?.getString("judul") ?: ""
+            val decodedJudul = Uri.decode(rawJudul).ifBlank { "Dokumen PDF" }
+            PdfViewerScreen(
+                bacaanId = bacaanId,
+                initialPage = initialPage,
+                judulBacaan = decodedJudul,
+                viewModel = pdfViewerViewModel,
                 onNavigateBack = { navController.popBackStack() }
             )
         }

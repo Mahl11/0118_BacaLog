@@ -1,5 +1,7 @@
 package com.example.bacalog.ui.screens.bacaan
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -26,10 +28,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.AttachFile
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.LinkOff
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -43,10 +48,12 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -88,6 +95,7 @@ import com.example.bacalog.viewmodel.BacaanViewModel
 fun BacaanListScreen(
     viewModel: BacaanViewModel,
     onNavigate: (String) -> Unit,
+    onOpenPdf: (BacaanDto) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -100,8 +108,22 @@ fun BacaanListScreen(
     val bacaanToDelete by viewModel.bacaanToDelete.collectAsState()
     val dialogError by viewModel.dialogError.collectAsState()
     val snackbarMessage by viewModel.snackbarMessage.collectAsState()
+    val attachedPdfIds by viewModel.attachedPdfIds.collectAsState()
+    val isAttachingPdf by viewModel.isAttachingPdf.collectAsState()
 
     val snackbarHostState = remember { SnackbarHostState() }
+    var pendingPdfBacaan by remember { mutableStateOf<BacaanDto?>(null) }
+    var bacaanForPdfDelete by remember { mutableStateOf<BacaanDto?>(null) }
+
+    val pdfPickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        val target = pendingPdfBacaan
+        pendingPdfBacaan = null
+        if (uri != null && target != null) {
+            viewModel.attachPdf(target, uri)
+        }
+    }
 
     LaunchedEffect(snackbarMessage) {
         snackbarMessage?.let { msg ->
@@ -228,6 +250,15 @@ fun BacaanListScreen(
 
             Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
 
+            if (isAttachingPdf) {
+                LinearProgressIndicator(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = dimensionResource(R.dimen.padding_medium))
+                )
+                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_extra_small)))
+            }
+
             // 3. Konten Sesuai UI State
             Box(
                 modifier = Modifier
@@ -318,10 +349,18 @@ fun BacaanListScreen(
                             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
                         ) {
                             items(state.listBacaan, key = { it.id }) { bacaan ->
+                                val hasPdf = attachedPdfIds.contains(bacaan.id)
                                 BacaanItemCard(
                                     bacaan = bacaan,
+                                    hasPdf = hasPdf,
                                     onEditClick = { viewModel.openEditDialog(bacaan) },
-                                    onDeleteClick = { viewModel.openDeleteDialog(bacaan) }
+                                    onDeleteClick = { viewModel.openDeleteDialog(bacaan) },
+                                    onAttachPdfClick = {
+                                        pendingPdfBacaan = bacaan
+                                        pdfPickerLauncher.launch(arrayOf("application/pdf"))
+                                    },
+                                    onOpenPdfClick = { onOpenPdf(bacaan) },
+                                    onRemovePdfClick = { bacaanForPdfDelete = bacaan }
                                 )
                             }
                         }
@@ -380,13 +419,55 @@ fun BacaanListScreen(
             }
         )
     }
+
+    // 6. Dialog Konfirmasi Hapus Lampiran PDF Lokal
+    if (bacaanForPdfDelete != null) {
+        val targetPdf = bacaanForPdfDelete!!
+        AlertDialog(
+            onDismissRequest = { bacaanForPdfDelete = null },
+            containerColor = MaterialTheme.colorScheme.surface,
+            title = {
+                Text(
+                    text = stringResource(R.string.pdf_hapus_konfirmasi_judul),
+                    fontWeight = FontWeight.Bold
+                )
+            },
+            text = {
+                Text(
+                    text = stringResource(R.string.pdf_hapus_konfirmasi_pesan, targetPdf.judul)
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        viewModel.removePdf(targetPdf)
+                        bacaanForPdfDelete = null
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error
+                    )
+                ) {
+                    Text(stringResource(R.string.btn_hapus))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { bacaanForPdfDelete = null }) {
+                    Text(stringResource(R.string.btn_batal))
+                }
+            }
+        )
+    }
 }
 
 @Composable
 private fun BacaanItemCard(
     bacaan: BacaanDto,
+    hasPdf: Boolean,
     onEditClick: () -> Unit,
     onDeleteClick: () -> Unit,
+    onAttachPdfClick: () -> Unit,
+    onOpenPdfClick: () -> Unit,
+    onRemovePdfClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Card(
@@ -544,6 +625,72 @@ private fun BacaanItemCard(
                             tint = MaterialTheme.colorScheme.error
                         )
                     }
+                }
+            }
+
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+
+            // Baris Aksi Lampiran & Pembaca PDF Lokal In-App
+            if (hasPdf) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Button(
+                        onClick = onOpenPdfClick,
+                        shape = RoundedCornerShape(dimensionResource(R.dimen.button_corner_radius)),
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.PictureAsPdf,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = stringResource(R.string.pdf_btn_buka),
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.weight(1f))
+
+                    IconButton(onClick = onAttachPdfClick) {
+                        Icon(
+                            imageVector = Icons.Default.AttachFile,
+                            contentDescription = stringResource(R.string.pdf_btn_ganti),
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                    }
+
+                    IconButton(onClick = onRemovePdfClick) {
+                        Icon(
+                            imageVector = Icons.Default.LinkOff,
+                            contentDescription = stringResource(R.string.pdf_btn_hapus),
+                            tint = MaterialTheme.colorScheme.error
+                        )
+                    }
+                }
+            } else {
+                OutlinedButton(
+                    onClick = onAttachPdfClick,
+                    shape = RoundedCornerShape(dimensionResource(R.dimen.button_corner_radius)),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.AttachFile,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = stringResource(R.string.pdf_btn_lampirkan),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Medium
+                    )
                 }
             }
         }
