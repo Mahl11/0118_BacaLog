@@ -1,5 +1,6 @@
 package com.example.bacalog.ui.screens.bacaan
 
+import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.animateFloatAsState
@@ -69,10 +70,12 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -81,6 +84,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.bacalog.R
+import com.example.bacalog.data.local.LocalPdfHelper
+import com.example.bacalog.data.local.PdfInspectResult
+import com.example.bacalog.data.local.PdfPreviewInfo
 import com.example.bacalog.data.model.BacaanDto
 import com.example.bacalog.data.model.KategoriDto
 import com.example.bacalog.ui.components.BacaLogBottomBar
@@ -89,6 +95,9 @@ import com.example.bacalog.ui.theme.SuccessGreen
 import com.example.bacalog.ui.theme.WarningAmber
 import com.example.bacalog.viewmodel.BacaanUiState
 import com.example.bacalog.viewmodel.BacaanViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -259,6 +268,40 @@ fun BacaanListScreen(
                 Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_extra_small)))
             }
 
+            if (attachedPdfIds.isEmpty()) {
+                Surface(
+                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f),
+                    shape = RoundedCornerShape(dimensionResource(R.dimen.card_corner_radius)),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(
+                            start = dimensionResource(R.dimen.padding_medium),
+                            end = dimensionResource(R.dimen.padding_medium),
+                            bottom = dimensionResource(R.dimen.padding_small)
+                        )
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.PictureAsPdf,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Text(
+                            text = stringResource(R.string.bacaan_pdf_hint_banner),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                    }
+                }
+            }
+
             // 3. Konten Sesuai UI State
             Box(
                 modifier = Modifier
@@ -377,8 +420,8 @@ fun BacaanListScreen(
             kategoriList = kategoriList,
             errorMessage = dialogError,
             onDismiss = { viewModel.closeAddEditDialog() },
-            onSave = { katId, judul, penulis, hal, status ->
-                viewModel.saveBacaan(katId, judul, penulis, hal, status)
+            onSave = { katId, judul, penulis, hal, status, pdfUri ->
+                viewModel.saveBacaan(katId, judul, penulis, hal, status, pdfUri)
             }
         )
     }
@@ -704,8 +747,11 @@ private fun AddEditBacaanDialog(
     kategoriList: List<KategoriDto>,
     errorMessage: String?,
     onDismiss: () -> Unit,
-    onSave: (Int?, String, String, String, String) -> Unit
+    onSave: (Int?, String, String, String, String, Uri?) -> Unit
 ) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+
     var selectedKategoriId by remember(bacaan) {
         mutableStateOf<Int?>(bacaan?.kategoriId ?: kategoriList.firstOrNull()?.id)
     }
@@ -718,10 +764,47 @@ private fun AddEditBacaanDialog(
         mutableStateOf(bacaan?.statusBaca ?: "Belum Dibaca")
     }
 
+    var selectedPdfUri by remember(bacaan) { mutableStateOf<Uri?>(null) }
+    var selectedPdfInfo by remember(bacaan) { mutableStateOf<PdfPreviewInfo?>(null) }
+    var pdfInspectError by remember(bacaan) { mutableStateOf<String?>(null) }
+    var isInspectingPdf by remember(bacaan) { mutableStateOf(false) }
+
     var isKategoriExpanded by remember { mutableStateOf(false) }
     var isStatusExpanded by remember { mutableStateOf(false) }
 
     val statusOptions = listOf("Belum Dibaca", "Sedang Dibaca", "Selesai")
+
+    val dialogPdfPicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            isInspectingPdf = true
+            pdfInspectError = null
+            scope.launch {
+                val inspectResult = withContext(Dispatchers.IO) {
+                    LocalPdfHelper.inspectPdfUri(context, uri)
+                }
+                isInspectingPdf = false
+                when (inspectResult) {
+                    is PdfInspectResult.Valid -> {
+                        selectedPdfUri = uri
+                        selectedPdfInfo = inspectResult.info
+                        if (judulInput.isBlank()) {
+                            judulInput = inspectResult.info.cleanTitle
+                        }
+                        if (bacaan == null || totalHalamanInput.isBlank()) {
+                            totalHalamanInput = inspectResult.info.pageCount.toString()
+                        }
+                    }
+                    is PdfInspectResult.Error -> {
+                        selectedPdfUri = null
+                        selectedPdfInfo = null
+                        pdfInspectError = inspectResult.message
+                    }
+                }
+            }
+        }
+    }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -771,6 +854,100 @@ private fun AddEditBacaanDialog(
                                     selectedKategoriId = kategori.id
                                     isKategoriExpanded = false
                                 }
+                            )
+                        }
+                    }
+                }
+
+                // 1b. Pemilih File PDF Artikel / Slide (Auto-isi Judul & Halaman)
+                Surface(
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                    shape = RoundedCornerShape(dimensionResource(R.dimen.input_corner_radius)),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        OutlinedButton(
+                            onClick = { dialogPdfPicker.launch(arrayOf("application/pdf")) },
+                            enabled = !isInspectingPdf,
+                            shape = RoundedCornerShape(dimensionResource(R.dimen.button_corner_radius)),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.PictureAsPdf,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = stringResource(
+                                    if (selectedPdfInfo == null) {
+                                        R.string.bacaan_dialog_pilih_pdf
+                                    } else {
+                                        R.string.bacaan_dialog_ganti_pdf
+                                    }
+                                ),
+                                style = MaterialTheme.typography.labelLarge,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+
+                        if (isInspectingPdf) {
+                            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                        } else if (selectedPdfInfo != null) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(
+                                    text = stringResource(
+                                        R.string.bacaan_dialog_pdf_terpilih,
+                                        selectedPdfInfo!!.displayName,
+                                        selectedPdfInfo!!.pageCount,
+                                        selectedPdfInfo!!.formattedSize
+                                    ),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                IconButton(
+                                    onClick = {
+                                        selectedPdfUri = null
+                                        selectedPdfInfo = null
+                                        pdfInspectError = null
+                                    },
+                                    modifier = Modifier.size(28.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Clear,
+                                        contentDescription = stringResource(R.string.desc_clear_search),
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                }
+                            }
+                        } else {
+                            Text(
+                                text = stringResource(R.string.bacaan_dialog_pdf_info),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+
+                        if (!pdfInspectError.isNullOrBlank()) {
+                            Text(
+                                text = pdfInspectError!!,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.error
                             )
                         }
                     }
@@ -858,8 +1035,16 @@ private fun AddEditBacaanDialog(
         },
         confirmButton = {
             Button(
+                enabled = !isInspectingPdf,
                 onClick = {
-                    onSave(selectedKategoriId, judulInput, penulisInput, totalHalamanInput, selectedStatus)
+                    onSave(
+                        selectedKategoriId,
+                        judulInput,
+                        penulisInput,
+                        totalHalamanInput,
+                        selectedStatus,
+                        selectedPdfUri
+                    )
                 }
             ) {
                 Text(stringResource(R.string.btn_simpan))
