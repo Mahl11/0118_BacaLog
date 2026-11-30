@@ -359,40 +359,6 @@ fun BacaanListScreen(
                 Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_extra_small)))
             }
 
-            if (attachedPdfIds.isEmpty()) {
-                Surface(
-                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f),
-                    shape = RoundedCornerShape(dimensionResource(R.dimen.card_corner_radius)),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(
-                            start = dimensionResource(R.dimen.padding_medium),
-                            end = dimensionResource(R.dimen.padding_medium),
-                            bottom = dimensionResource(R.dimen.padding_small)
-                        )
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 12.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.PictureAsPdf,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Text(
-                            text = stringResource(R.string.bacaan_pdf_hint_banner),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer
-                        )
-                    }
-                }
-            }
-
             // 3. Konten Sesuai UI State
             Box(
                 modifier = Modifier
@@ -937,6 +903,7 @@ private fun AddEditBacaanDialog(
                         value = kategoriSelectedName,
                         onValueChange = {},
                         readOnly = true,
+                        singleLine = true,
                         label = { Text(stringResource(R.string.bacaan_kategori_label)) },
                         trailingIcon = {
                             IconButton(onClick = { isKategoriExpanded = !isKategoriExpanded }) {
@@ -986,160 +953,104 @@ private fun AddEditBacaanDialog(
                     }
                 }
 
-                if (showQuickKategoriInput || kategoriList.isEmpty()) {
-                    Surface(
-                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f),
-                        shape = RoundedCornerShape(dimensionResource(R.dimen.input_corner_radius)),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)),
-                        modifier = Modifier.fillMaxWidth()
+                if (kategoriList.isEmpty()) {
+                    TextButton(
+                        onClick = { showQuickKategoriInput = true },
+                        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)
                     ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(10.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            OutlinedTextField(
-                                value = quickKategoriName,
-                                onValueChange = { quickKategoriName = it },
-                                label = { Text(stringResource(R.string.bacaan_tambah_kategori_baru)) },
-                                placeholder = { Text(stringResource(R.string.bacaan_kategori_baru_placeholder)) },
-                                singleLine = true,
-                                shape = RoundedCornerShape(dimensionResource(R.dimen.input_corner_radius)),
-                                modifier = Modifier.fillMaxWidth()
-                            )
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.End,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                if (kategoriList.isNotEmpty()) {
-                                    TextButton(
-                                        enabled = !isCreatingKategori,
-                                        onClick = {
-                                            showQuickKategoriInput = false
-                                            quickKategoriName = ""
-                                        }
-                                    ) {
-                                        Text(stringResource(R.string.btn_batal))
-                                    }
-                                    Spacer(modifier = Modifier.width(4.dp))
-                                }
-                                Button(
-                                    enabled = !isCreatingKategori && quickKategoriName.trim().isNotBlank(),
-                                    onClick = {
-                                        onCreateQuickKategori(quickKategoriName) { newId ->
-                                            selectedKategoriId = newId
-                                            quickKategoriName = ""
-                                            showQuickKategoriInput = false
-                                        }
-                                    },
-                                    shape = RoundedCornerShape(dimensionResource(R.dimen.button_corner_radius))
-                                ) {
-                                    Text(
-                                        text = if (isCreatingKategori) {
-                                            stringResource(R.string.status_memuat)
-                                        } else {
-                                            stringResource(R.string.btn_tambah)
-                                        }
-                                    )
-                                }
-                            }
-                        }
+                        Icon(
+                            imageVector = Icons.Default.Add,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(text = stringResource(R.string.bacaan_tambah_kategori_baru))
                     }
                 }
 
                 // 1b. Pemilih File PDF Artikel / Slide (Auto-isi Judul & Halaman)
-                Surface(
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
-                    shape = RoundedCornerShape(dimensionResource(R.dimen.input_corner_radius)),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                    modifier = Modifier.fillMaxWidth()
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(10.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    OutlinedButton(
+                        onClick = { dialogPdfPicker.launch(arrayOf("application/pdf")) },
+                        enabled = !isInspectingPdf,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)),
+                        shape = RoundedCornerShape(dimensionResource(R.dimen.button_corner_radius)),
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        OutlinedButton(
-                            onClick = { dialogPdfPicker.launch(arrayOf("application/pdf")) },
-                            enabled = !isInspectingPdf,
-                            shape = RoundedCornerShape(dimensionResource(R.dimen.button_corner_radius)),
-                            modifier = Modifier.fillMaxWidth()
+                        Icon(
+                            imageVector = Icons.Default.PictureAsPdf,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = stringResource(
+                                if (selectedPdfInfo == null) {
+                                    R.string.bacaan_dialog_pilih_pdf
+                                } else {
+                                    R.string.bacaan_dialog_ganti_pdf
+                                }
+                            ),
+                            style = MaterialTheme.typography.labelLarge,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+
+                    if (isInspectingPdf) {
+                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                    } else if (selectedPdfInfo != null) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Icon(
-                                imageVector = Icons.Default.PictureAsPdf,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
                             Text(
                                 text = stringResource(
-                                    if (selectedPdfInfo == null) {
-                                        R.string.bacaan_dialog_pilih_pdf
-                                    } else {
-                                        R.string.bacaan_dialog_ganti_pdf
-                                    }
+                                    R.string.bacaan_dialog_pdf_terpilih,
+                                    selectedPdfInfo!!.displayName,
+                                    selectedPdfInfo!!.pageCount,
+                                    selectedPdfInfo!!.formattedSize
                                 ),
-                                style = MaterialTheme.typography.labelLarge,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.primary,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f)
                             )
-                        }
-
-                        if (isInspectingPdf) {
-                            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-                        } else if (selectedPdfInfo != null) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween
+                            IconButton(
+                                onClick = {
+                                    selectedPdfUri = null
+                                    selectedPdfInfo = null
+                                    pdfInspectError = null
+                                },
+                                modifier = Modifier.size(28.dp)
                             ) {
-                                Text(
-                                    text = stringResource(
-                                        R.string.bacaan_dialog_pdf_terpilih,
-                                        selectedPdfInfo!!.displayName,
-                                        selectedPdfInfo!!.pageCount,
-                                        selectedPdfInfo!!.formattedSize
-                                    ),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.primary,
-                                    fontWeight = FontWeight.SemiBold,
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier.weight(1f)
+                                Icon(
+                                    imageVector = Icons.Default.Clear,
+                                    contentDescription = stringResource(R.string.desc_clear_search),
+                                    modifier = Modifier.size(16.dp)
                                 )
-                                IconButton(
-                                    onClick = {
-                                        selectedPdfUri = null
-                                        selectedPdfInfo = null
-                                        pdfInspectError = null
-                                    },
-                                    modifier = Modifier.size(28.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Clear,
-                                        contentDescription = stringResource(R.string.desc_clear_search),
-                                        modifier = Modifier.size(16.dp)
-                                    )
-                                }
                             }
-                        } else {
-                            Text(
-                                text = stringResource(R.string.bacaan_dialog_pdf_info),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
                         }
+                    } else {
+                        Text(
+                            text = stringResource(R.string.bacaan_dialog_pdf_info),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
 
-                        if (!pdfInspectError.isNullOrBlank()) {
-                            Text(
-                                text = pdfInspectError!!,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.error
-                            )
-                        }
+                    if (!pdfInspectError.isNullOrBlank()) {
+                        Text(
+                            text = pdfInspectError!!,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.error
+                        )
                     }
                 }
 
@@ -1246,4 +1157,64 @@ private fun AddEditBacaanDialog(
             }
         }
     )
+
+    if (showQuickKategoriInput) {
+        AlertDialog(
+            onDismissRequest = {
+                if (!isCreatingKategori) {
+                    showQuickKategoriInput = false
+                    quickKategoriName = ""
+                }
+            },
+            containerColor = MaterialTheme.colorScheme.surface,
+            title = {
+                Text(
+                    text = stringResource(R.string.bacaan_tambah_kategori_baru),
+                    fontWeight = FontWeight.Bold
+                )
+            },
+            text = {
+                OutlinedTextField(
+                    value = quickKategoriName,
+                    onValueChange = { quickKategoriName = it },
+                    label = { Text(stringResource(R.string.kategori_nama_label)) },
+                    placeholder = { Text(stringResource(R.string.bacaan_kategori_baru_placeholder)) },
+                    singleLine = true,
+                    shape = RoundedCornerShape(dimensionResource(R.dimen.input_corner_radius)),
+                    modifier = Modifier.fillMaxWidth()
+                )
+            },
+            confirmButton = {
+                Button(
+                    enabled = !isCreatingKategori && quickKategoriName.trim().isNotBlank(),
+                    onClick = {
+                        onCreateQuickKategori(quickKategoriName) { newId ->
+                            selectedKategoriId = newId
+                            quickKategoriName = ""
+                            showQuickKategoriInput = false
+                        }
+                    }
+                ) {
+                    Text(
+                        text = if (isCreatingKategori) {
+                            stringResource(R.string.status_memuat)
+                        } else {
+                            stringResource(R.string.btn_tambah)
+                        }
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    enabled = !isCreatingKategori,
+                    onClick = {
+                        showQuickKategoriInput = false
+                        quickKategoriName = ""
+                    }
+                ) {
+                    Text(stringResource(R.string.btn_batal))
+                }
+            }
+        )
+    }
 }

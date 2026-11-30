@@ -283,13 +283,12 @@
     <string name="pdf_viewer_tidak_ditemukan">Berkas PDF lokal tidak ditemukan. Silakan lampirkan ulang dari halaman Bahan Bacaan.</string>
     <string name="pdf_viewer_gagal_buka">Berkas PDF gagal dibuka. Pastikan berkas tidak rusak atau terkunci kata sandi.</string>
     <string name="pdf_viewer_ringkasan_hint">Tulis ringkasan singkat materi sampai halaman ini...</string>
-    <string name="bacaan_pdf_hint_banner">Simpan artikel, jurnal, atau slide PDF di sini agar rapi dan langsung bisa dibaca kapan saja.</string>
-    <string name="bacaan_dialog_pilih_pdf">Pilih File PDF Artikel / Slide (Opsional)</string>
+    <string name="bacaan_dialog_pilih_pdf">Pilih File PDF (Opsional)</string>
     <string name="bacaan_dialog_ganti_pdf">Ganti File PDF</string>
     <string name="bacaan_dialog_pdf_terpilih">%1$s (%2$d hal • %3$s)</string>
     <string name="bacaan_dialog_pdf_info">Judul &amp; jumlah halaman otomatis terisi saat memilih PDF (maks. 50 MB).</string>
     <string name="bacaan_tambah_kategori_baru">Tambah Kategori Baru</string>
-    <string name="bacaan_kategori_baru_placeholder">Contoh: Artikel AI / Basis Data</string>
+    <string name="bacaan_kategori_baru_placeholder">Contoh: Basis Data</string>
     <string name="btn_tambah">Tambah</string>
     <string name="bacaan_folder_semua">Semua Folder</string>
     <string name="kategori_ketuk_buka_folder">Ketuk untuk buka isi folder</string>
