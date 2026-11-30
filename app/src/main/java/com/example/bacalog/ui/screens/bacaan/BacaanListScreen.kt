@@ -33,6 +33,7 @@ import androidx.compose.material.icons.filled.AttachFile
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.LinkOff
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PictureAsPdf
@@ -119,6 +120,7 @@ fun BacaanListScreen(
     val snackbarMessage by viewModel.snackbarMessage.collectAsState()
     val attachedPdfIds by viewModel.attachedPdfIds.collectAsState()
     val isAttachingPdf by viewModel.isAttachingPdf.collectAsState()
+    val isCreatingKategori by viewModel.isCreatingKategori.collectAsState()
 
     val snackbarHostState = remember { SnackbarHostState() }
     var pendingPdfBacaan by remember { mutableStateOf<BacaanDto?>(null) }
@@ -159,7 +161,16 @@ fun BacaanListScreen(
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.surface,
                     titleContentColor = MaterialTheme.colorScheme.primary
-                )
+                ),
+                actions = {
+                    IconButton(onClick = { onNavigate(Screen.Kategori.route) }) {
+                        Icon(
+                            imageVector = Icons.Default.Folder,
+                            contentDescription = stringResource(R.string.menu_kategori_judul),
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
             )
         },
         bottomBar = {
@@ -418,8 +429,12 @@ fun BacaanListScreen(
         AddEditBacaanDialog(
             bacaan = bacaanBeingEdited,
             kategoriList = kategoriList,
+            isCreatingKategori = isCreatingKategori,
             errorMessage = dialogError,
             onDismiss = { viewModel.closeAddEditDialog() },
+            onCreateQuickKategori = { nama, onCreated ->
+                viewModel.createQuickKategori(nama, onCreated)
+            },
             onSave = { katId, judul, penulis, hal, status, pdfUri ->
                 viewModel.saveBacaan(katId, judul, penulis, hal, status, pdfUri)
             }
@@ -745,8 +760,10 @@ private fun BacaanItemCard(
 private fun AddEditBacaanDialog(
     bacaan: BacaanDto?,
     kategoriList: List<KategoriDto>,
+    isCreatingKategori: Boolean,
     errorMessage: String?,
     onDismiss: () -> Unit,
+    onCreateQuickKategori: (String, (Int) -> Unit) -> Unit,
     onSave: (Int?, String, String, String, String, Uri?) -> Unit
 ) {
     val context = LocalContext.current
@@ -768,6 +785,9 @@ private fun AddEditBacaanDialog(
     var selectedPdfInfo by remember(bacaan) { mutableStateOf<PdfPreviewInfo?>(null) }
     var pdfInspectError by remember(bacaan) { mutableStateOf<String?>(null) }
     var isInspectingPdf by remember(bacaan) { mutableStateOf(false) }
+
+    var showQuickKategoriInput by remember(bacaan) { mutableStateOf(false) }
+    var quickKategoriName by remember(bacaan) { mutableStateOf("") }
 
     var isKategoriExpanded by remember { mutableStateOf(false) }
     var isStatusExpanded by remember { mutableStateOf(false) }
@@ -855,6 +875,92 @@ private fun AddEditBacaanDialog(
                                     isKategoriExpanded = false
                                 }
                             )
+                        }
+                        if (kategoriList.isNotEmpty()) {
+                            HorizontalDivider()
+                        }
+                        DropdownMenuItem(
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = Icons.Default.Add,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
+                            },
+                            text = {
+                                Text(
+                                    text = stringResource(R.string.bacaan_tambah_kategori_baru),
+                                    color = MaterialTheme.colorScheme.primary,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            },
+                            onClick = {
+                                isKategoriExpanded = false
+                                showQuickKategoriInput = true
+                            }
+                        )
+                    }
+                }
+
+                if (showQuickKategoriInput || kategoriList.isEmpty()) {
+                    Surface(
+                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f),
+                        shape = RoundedCornerShape(dimensionResource(R.dimen.input_corner_radius)),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(10.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            OutlinedTextField(
+                                value = quickKategoriName,
+                                onValueChange = { quickKategoriName = it },
+                                label = { Text(stringResource(R.string.bacaan_tambah_kategori_baru)) },
+                                placeholder = { Text(stringResource(R.string.bacaan_kategori_baru_placeholder)) },
+                                singleLine = true,
+                                shape = RoundedCornerShape(dimensionResource(R.dimen.input_corner_radius)),
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.End,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                if (kategoriList.isNotEmpty()) {
+                                    TextButton(
+                                        enabled = !isCreatingKategori,
+                                        onClick = {
+                                            showQuickKategoriInput = false
+                                            quickKategoriName = ""
+                                        }
+                                    ) {
+                                        Text(stringResource(R.string.btn_batal))
+                                    }
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                }
+                                Button(
+                                    enabled = !isCreatingKategori && quickKategoriName.trim().isNotBlank(),
+                                    onClick = {
+                                        onCreateQuickKategori(quickKategoriName) { newId ->
+                                            selectedKategoriId = newId
+                                            quickKategoriName = ""
+                                            showQuickKategoriInput = false
+                                        }
+                                    },
+                                    shape = RoundedCornerShape(dimensionResource(R.dimen.button_corner_radius))
+                                ) {
+                                    Text(
+                                        text = if (isCreatingKategori) {
+                                            stringResource(R.string.status_memuat)
+                                        } else {
+                                            stringResource(R.string.btn_tambah)
+                                        }
+                                    )
+                                }
+                            }
                         }
                     }
                 }

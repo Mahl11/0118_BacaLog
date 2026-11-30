@@ -69,6 +69,9 @@ class BacaanViewModel(
     private val _isAttachingPdf = MutableStateFlow(false)
     val isAttachingPdf: StateFlow<Boolean> = _isAttachingPdf.asStateFlow()
 
+    private val _isCreatingKategori = MutableStateFlow(false)
+    val isCreatingKategori: StateFlow<Boolean> = _isCreatingKategori.asStateFlow()
+
     private var searchJob: Job? = null
 
     init {
@@ -125,6 +128,38 @@ class BacaanViewModel(
             val result = kategoriRepository.getKategoriList()
             result.onSuccess { list ->
                 _kategoriList.value = list
+            }
+        }
+    }
+
+    fun createQuickKategori(namaTopik: String, onCreated: (Int) -> Unit) {
+        val trimmed = namaTopik.trim()
+        if (trimmed.isBlank()) {
+            _dialogError.value = "Nama kategori topik tidak boleh kosong"
+            return
+        }
+        if (_isCreatingKategori.value) return
+
+        _isCreatingKategori.value = true
+        _dialogError.value = null
+        viewModelScope.launch {
+            try {
+                val createResult = kategoriRepository.createKategori(trimmed, null)
+                createResult.onSuccess { response ->
+                    val listResult = kategoriRepository.getKategoriList()
+                    val updatedList = listResult.getOrNull() ?: _kategoriList.value
+                    _kategoriList.value = updatedList
+                    val newId = response.id
+                        ?: updatedList.firstOrNull { it.namaTopik.equals(trimmed, ignoreCase = true) }?.id
+                    if (newId != null && newId > 0) {
+                        onCreated(newId)
+                    }
+                    _snackbarMessage.value = "Kategori \"$trimmed\" berhasil ditambahkan"
+                }.onFailure { throwable ->
+                    _dialogError.value = throwable.message ?: "Gagal menambahkan kategori topik"
+                }
+            } finally {
+                _isCreatingKategori.value = false
             }
         }
     }

@@ -80,7 +80,7 @@
     <string name="menu_kategori_desc">Kelola pengelompokan mata kuliah</string>
     <string name="menu_bacaan_judul">Bahan Bacaan</string>
     <string name="menu_bacaan_desc">Simpan, baca PDF, &amp; kelola materi kuliah</string>
-    <string name="home_cta_simpan_pdf">Simpan &amp; Baca PDF</string>
+    <string name="home_cta_simpan_pdf">Simpan PDF</string>
     <string name="home_cta_catat_progres">Catat Progres</string>
     <string name="menu_progres_judul">Catatan Progres</string>
     <string name="menu_progres_desc">Log sesi baca dan intisari materi</string>
@@ -288,4 +288,7 @@
     <string name="bacaan_dialog_ganti_pdf">Ganti File PDF</string>
     <string name="bacaan_dialog_pdf_terpilih">%1$s (%2$d hal • %3$s)</string>
     <string name="bacaan_dialog_pdf_info">Judul &amp; jumlah halaman otomatis terisi saat memilih PDF (maks. 50 MB).</string>
+    <string name="bacaan_tambah_kategori_baru">Tambah Kategori Baru</string>
+    <string name="bacaan_kategori_baru_placeholder">Contoh: Artikel AI / Basis Data</string>
+    <string name="btn_tambah">Tambah</string>
 </resources>
