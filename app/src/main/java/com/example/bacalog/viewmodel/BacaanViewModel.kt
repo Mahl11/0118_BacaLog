@@ -41,6 +41,9 @@ class BacaanViewModel(
     private val _selectedStatusFilter = MutableStateFlow("Semua")
     val selectedStatusFilter: StateFlow<String> = _selectedStatusFilter.asStateFlow()
 
+    private val _selectedKategoriFilterId = MutableStateFlow<Int?>(null)
+    val selectedKategoriFilterId: StateFlow<Int?> = _selectedKategoriFilterId.asStateFlow()
+
     private val _kategoriList = MutableStateFlow<List<KategoriDto>>(emptyList())
     val kategoriList: StateFlow<List<KategoriDto>> = _kategoriList.asStateFlow()
 
@@ -166,14 +169,15 @@ class BacaanViewModel(
 
     fun loadBacaan(
         search: String? = _searchQuery.value,
-        statusBaca: String? = _selectedStatusFilter.value
+        statusBaca: String? = _selectedStatusFilter.value,
+        kategoriId: Int? = _selectedKategoriFilterId.value
     ) {
         _uiState.value = BacaanUiState.Loading
         viewModelScope.launch {
             val filterStatus = if (statusBaca == "Semua") null else statusBaca
             val result = bacaanRepository.getBacaanList(
                 search = search,
-                kategoriId = null,
+                kategoriId = kategoriId?.toString(),
                 statusBaca = filterStatus
             )
             result.onSuccess { data ->
@@ -201,6 +205,11 @@ class BacaanViewModel(
     fun onStatusFilterSelected(status: String) {
         _selectedStatusFilter.value = status
         loadBacaan(statusBaca = status)
+    }
+
+    fun onKategoriFilterSelected(kategoriId: Int?) {
+        _selectedKategoriFilterId.value = kategoriId
+        loadBacaan(kategoriId = kategoriId)
     }
 
     fun openAddDialog() {

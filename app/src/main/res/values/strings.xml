@@ -291,4 +291,6 @@
     <string name="bacaan_tambah_kategori_baru">Tambah Kategori Baru</string>
     <string name="bacaan_kategori_baru_placeholder">Contoh: Artikel AI / Basis Data</string>
     <string name="btn_tambah">Tambah</string>
+    <string name="bacaan_folder_semua">Semua Folder</string>
+    <string name="kategori_ketuk_buka_folder">Ketuk untuk buka isi folder</string>
 </resources>

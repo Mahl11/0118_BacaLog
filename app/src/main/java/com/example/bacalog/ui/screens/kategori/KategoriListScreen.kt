@@ -69,6 +69,7 @@ import com.example.bacalog.viewmodel.KategoriViewModel
 fun KategoriListScreen(
     viewModel: KategoriViewModel,
     onNavigateBack: () -> Unit,
+    onOpenFolder: (KategoriDto) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -251,6 +252,7 @@ fun KategoriListScreen(
                         items(state.listKategori, key = { it.id }) { kategori ->
                             KategoriItemCard(
                                 kategori = kategori,
+                                onOpenClick = { onOpenFolder(kategori) },
                                 onEditClick = { viewModel.openEditDialog(kategori) },
                                 onDeleteClick = { viewModel.openDeleteDialog(kategori) }
                             )
@@ -314,11 +316,13 @@ fun KategoriListScreen(
 @Composable
 private fun KategoriItemCard(
     kategori: KategoriDto,
+    onOpenClick: () -> Unit,
     onEditClick: () -> Unit,
     onDeleteClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Card(
+        onClick = onOpenClick,
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(dimensionResource(R.dimen.card_corner_radius)),
         colors = CardDefaults.cardColors(
@@ -387,6 +391,12 @@ private fun KategoriItemCard(
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
                     )
                 }
+
+                Text(
+                    text = stringResource(R.string.kategori_ketuk_buka_folder),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.primary
+                )
             }
 
             // Tombol Edit dan Hapus

@@ -34,6 +34,7 @@ import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.LinkOff
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PictureAsPdf
@@ -106,11 +107,14 @@ fun BacaanListScreen(
     viewModel: BacaanViewModel,
     onNavigate: (String) -> Unit,
     onOpenPdf: (BacaanDto) -> Unit = {},
+    initialKategoriId: Int? = null,
+    onInitialKategoriConsumed: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val searchQuery by viewModel.searchQuery.collectAsState()
     val selectedStatusFilter by viewModel.selectedStatusFilter.collectAsState()
+    val selectedKategoriFilterId by viewModel.selectedKategoriFilterId.collectAsState()
     val kategoriList by viewModel.kategoriList.collectAsState()
     val isAddEditDialogOpen by viewModel.isAddEditDialogOpen.collectAsState()
     val bacaanBeingEdited by viewModel.bacaanBeingEdited.collectAsState()
@@ -145,7 +149,16 @@ fun BacaanListScreen(
 
     LaunchedEffect(Unit) {
         viewModel.loadKategori()
-        viewModel.loadBacaan()
+        if (initialKategoriId == null) {
+            viewModel.loadBacaan()
+        }
+    }
+
+    LaunchedEffect(initialKategoriId) {
+        if (initialKategoriId != null && initialKategoriId > 0) {
+            viewModel.onKategoriFilterSelected(initialKategoriId)
+            onInitialKategoriConsumed()
+        }
     }
 
     Scaffold(
@@ -232,6 +245,73 @@ fun BacaanListScreen(
             )
 
             Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
+
+            // 1b. Filter Folder / Kategori Topik (1-Level Foldering)
+            if (kategoriList.isNotEmpty()) {
+                LazyRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentPadding = PaddingValues(horizontal = dimensionResource(R.dimen.padding_medium)),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    item {
+                        val isAllSelected = selectedKategoriFilterId == null
+                        FilterChip(
+                            selected = isAllSelected,
+                            onClick = { viewModel.onKategoriFilterSelected(null) },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = Icons.Default.FolderOpen,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            },
+                            label = { Text(stringResource(R.string.bacaan_folder_semua)) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                containerColor = MaterialTheme.colorScheme.surface,
+                                selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                selectedLeadingIconColor = MaterialTheme.colorScheme.onSecondaryContainer
+                            ),
+                            border = FilterChipDefaults.filterChipBorder(
+                                enabled = true,
+                                selected = isAllSelected,
+                                borderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.45f),
+                                selectedBorderColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.5f)
+                            )
+                        )
+                    }
+
+                    items(kategoriList, key = { it.id }) { kategori ->
+                        val isFolderSelected = selectedKategoriFilterId == kategori.id
+                        FilterChip(
+                            selected = isFolderSelected,
+                            onClick = { viewModel.onKategoriFilterSelected(kategori.id) },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = Icons.Default.Folder,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            },
+                            label = { Text(kategori.namaTopik, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                containerColor = MaterialTheme.colorScheme.surface,
+                                selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                selectedLeadingIconColor = MaterialTheme.colorScheme.onSecondaryContainer
+                            ),
+                            border = FilterChipDefaults.filterChipBorder(
+                                enabled = true,
+                                selected = isFolderSelected,
+                                borderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.45f),
+                                selectedBorderColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.5f)
+                            )
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_extra_small)))
+            }
 
             // 2. Filter Status Chips LazyRow (Seragam Soft Blue Container + Deep Indigo, Anti Terpotong)
             val filterOptions = listOf(
@@ -329,7 +409,9 @@ fun BacaanListScreen(
                         }
                     }
                     is BacaanUiState.Empty -> {
-                        val isSearchingOrFiltering = searchQuery.trim().isNotEmpty() || selectedStatusFilter != "Semua"
+                        val isSearchingOrFiltering = searchQuery.trim().isNotEmpty() ||
+                            selectedStatusFilter != "Semua" ||
+                            selectedKategoriFilterId != null
                         Box(
                             modifier = Modifier.fillMaxSize(),
                             contentAlignment = Alignment.Center
@@ -429,6 +511,7 @@ fun BacaanListScreen(
         AddEditBacaanDialog(
             bacaan = bacaanBeingEdited,
             kategoriList = kategoriList,
+            defaultKategoriId = selectedKategoriFilterId,
             isCreatingKategori = isCreatingKategori,
             errorMessage = dialogError,
             onDismiss = { viewModel.closeAddEditDialog() },
@@ -760,6 +843,7 @@ private fun BacaanItemCard(
 private fun AddEditBacaanDialog(
     bacaan: BacaanDto?,
     kategoriList: List<KategoriDto>,
+    defaultKategoriId: Int? = null,
     isCreatingKategori: Boolean,
     errorMessage: String?,
     onDismiss: () -> Unit,
@@ -769,8 +853,8 @@ private fun AddEditBacaanDialog(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
-    var selectedKategoriId by remember(bacaan) {
-        mutableStateOf<Int?>(bacaan?.kategoriId ?: kategoriList.firstOrNull()?.id)
+    var selectedKategoriId by remember(bacaan, defaultKategoriId) {
+        mutableStateOf<Int?>(bacaan?.kategoriId ?: defaultKategoriId ?: kategoriList.firstOrNull()?.id)
     }
     var judulInput by remember(bacaan) { mutableStateOf(bacaan?.judul ?: "") }
     var penulisInput by remember(bacaan) { mutableStateOf(bacaan?.penulisSumber ?: "") }

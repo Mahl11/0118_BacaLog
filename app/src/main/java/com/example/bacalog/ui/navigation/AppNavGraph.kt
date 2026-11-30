@@ -2,6 +2,10 @@ package com.example.bacalog.ui.navigation
 
 import android.net.Uri
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -40,6 +44,8 @@ fun AppNavGraph(
     modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController()
 ) {
+    var pendingFolderKategoriId by remember { mutableStateOf<Int?>(null) }
+
     NavHost(
         navController = navController,
         startDestination = startDestination,
@@ -92,7 +98,15 @@ fun AppNavGraph(
             val kategoriViewModel: KategoriViewModel = viewModel(factory = factory)
             KategoriListScreen(
                 viewModel = kategoriViewModel,
-                onNavigateBack = { navController.popBackStack() }
+                onNavigateBack = { navController.popBackStack() },
+                onOpenFolder = { kategori ->
+                    pendingFolderKategoriId = kategori.id
+                    navController.navigate(Screen.Bacaan.route) {
+                        popUpTo(Screen.Home.route) { saveState = true }
+                        launchSingleTop = true
+                        restoreState = true
+                    }
+                }
             )
         }
 
@@ -100,6 +114,8 @@ fun AppNavGraph(
             val bacaanViewModel: BacaanViewModel = viewModel(factory = factory)
             BacaanListScreen(
                 viewModel = bacaanViewModel,
+                initialKategoriId = pendingFolderKategoriId,
+                onInitialKategoriConsumed = { pendingFolderKategoriId = null },
                 onNavigate = { route ->
                     if (route != Screen.Bacaan.route) {
                         navController.navigate(route) {
