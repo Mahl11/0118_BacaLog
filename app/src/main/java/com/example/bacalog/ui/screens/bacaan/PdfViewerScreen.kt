@@ -5,6 +5,8 @@ import android.graphics.Canvas
 import android.graphics.Color as AndroidColor
 import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -12,6 +14,7 @@ import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -271,48 +274,52 @@ fun PdfViewerScreen(
                     tonalElevation = 3.dp,
                     shadowElevation = 6.dp
                 ) {
-                    Column(
+                    Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(
                                 horizontal = dimensionResource(R.dimen.padding_medium),
                                 vertical = dimensionResource(R.dimen.padding_small)
                             ),
-                        verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             FilledTonalIconButton(
                                 onClick = { if (currentPageIndex > 0) currentPageIndex-- },
-                                enabled = currentPageIndex > 0 && !isRendering
+                                enabled = currentPageIndex > 0 && !isRendering,
+                                modifier = Modifier.size(36.dp)
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.ChevronLeft,
-                                    contentDescription = stringResource(R.string.pdf_viewer_sebelumnya)
+                                    contentDescription = stringResource(R.string.pdf_viewer_sebelumnya),
+                                    modifier = Modifier.size(20.dp)
                                 )
                             }
 
                             Text(
                                 text = stringResource(
-                                    R.string.pdf_viewer_halaman_format,
+                                    R.string.pdf_viewer_halaman_singkat,
                                     currentPageIndex + 1,
                                     pageCount
                                 ),
-                                style = MaterialTheme.typography.titleSmall,
+                                style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
 
                             FilledTonalIconButton(
                                 onClick = { if (currentPageIndex < pageCount - 1) currentPageIndex++ },
-                                enabled = currentPageIndex < pageCount - 1 && !isRendering
+                                enabled = currentPageIndex < pageCount - 1 && !isRendering,
+                                modifier = Modifier.size(36.dp)
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.ChevronRight,
-                                    contentDescription = stringResource(R.string.pdf_viewer_berikutnya)
+                                    contentDescription = stringResource(R.string.pdf_viewer_berikutnya),
+                                    modifier = Modifier.size(20.dp)
                                 )
                             }
                         }
@@ -323,20 +330,24 @@ fun PdfViewerScreen(
                                 isProgresDialogOpen = true
                             },
                             shape = RoundedCornerShape(dimensionResource(R.dimen.button_corner_radius)),
-                            modifier = Modifier.fillMaxWidth()
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                            modifier = Modifier.weight(1f)
                         ) {
                             Icon(
                                 imageVector = Icons.Default.BookmarkAdd,
                                 contentDescription = null,
-                                modifier = Modifier.size(18.dp)
+                                modifier = Modifier.size(16.dp)
                             )
-                            Spacer(modifier = Modifier.width(8.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
                             Text(
                                 text = stringResource(
-                                    R.string.pdf_viewer_catat_progres,
+                                    R.string.pdf_viewer_catat_singkat,
                                     currentPageIndex + 1
                                 ),
-                                fontWeight = FontWeight.SemiBold
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                     }
@@ -393,39 +404,47 @@ fun PdfViewerScreen(
                     }
                 }
                 pageBitmap != null -> {
-                    Image(
-                        bitmap = pageBitmap!!.asImageBitmap(),
-                        contentDescription = stringResource(
-                            R.string.pdf_viewer_halaman_format,
-                            currentPageIndex + 1,
-                            pageCount
-                        ),
-                        contentScale = ContentScale.Fit,
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(dimensionResource(R.dimen.padding_small))
-                            .pointerInput(currentPageIndex) {
-                                detectTransformGestures { _, pan, zoom, _ ->
-                                    val newScale = (scale * zoom).coerceIn(1f, 3.5f)
-                                    scale = newScale
-                                    if (newScale > 1f) {
-                                        val maxPanX = (size.width * (newScale - 1f)) / 2f
-                                        val maxPanY = (size.height * (newScale - 1f)) / 2f
-                                        offsetX = (offsetX + pan.x).coerceIn(-maxPanX, maxPanX)
-                                        offsetY = (offsetY + pan.y).coerceIn(-maxPanY, maxPanY)
-                                    } else {
-                                        offsetX = 0f
-                                        offsetY = 0f
+                    Crossfade(
+                        targetState = pageBitmap,
+                        animationSpec = tween(durationMillis = 180),
+                        label = "pdf_page_fade"
+                    ) { activeBitmap ->
+                        if (activeBitmap != null) {
+                            Image(
+                                bitmap = activeBitmap.asImageBitmap(),
+                                contentDescription = stringResource(
+                                    R.string.pdf_viewer_halaman_format,
+                                    currentPageIndex + 1,
+                                    pageCount
+                                ),
+                                contentScale = ContentScale.Fit,
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(dimensionResource(R.dimen.padding_small))
+                                    .pointerInput(currentPageIndex) {
+                                        detectTransformGestures { _, pan, zoom, _ ->
+                                            val newScale = (scale * zoom).coerceIn(1f, 3.5f)
+                                            scale = newScale
+                                            if (newScale > 1f) {
+                                                val maxPanX = (size.width * (newScale - 1f)) / 2f
+                                                val maxPanY = (size.height * (newScale - 1f)) / 2f
+                                                offsetX = (offsetX + pan.x).coerceIn(-maxPanX, maxPanX)
+                                                offsetY = (offsetY + pan.y).coerceIn(-maxPanY, maxPanY)
+                                            } else {
+                                                offsetX = 0f
+                                                offsetY = 0f
+                                            }
+                                        }
                                     }
-                                }
-                            }
-                            .graphicsLayer(
-                                scaleX = scale,
-                                scaleY = scale,
-                                translationX = offsetX,
-                                translationY = offsetY
+                                    .graphicsLayer(
+                                        scaleX = scale,
+                                        scaleY = scale,
+                                        translationX = offsetX,
+                                        translationY = offsetY
+                                    )
                             )
-                    )
+                        }
+                    }
                 }
             }
 

@@ -1,6 +1,11 @@
 package com.example.bacalog.ui.navigation
 
 import android.net.Uri
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -49,6 +54,10 @@ fun AppNavGraph(
     NavHost(
         navController = navController,
         startDestination = startDestination,
+        enterTransition = { fadeIn(animationSpec = tween(220)) },
+        exitTransition = { fadeOut(animationSpec = tween(180)) },
+        popEnterTransition = { fadeIn(animationSpec = tween(220)) },
+        popExitTransition = { fadeOut(animationSpec = tween(180)) },
         modifier = modifier
     ) {
         composable(Screen.Login.route) {
@@ -66,7 +75,19 @@ fun AppNavGraph(
             )
         }
 
-        composable(Screen.Register.route) {
+        composable(
+            route = Screen.Register.route,
+            enterTransition = {
+                slideInHorizontally(initialOffsetX = { it / 4 }, animationSpec = tween(260)) +
+                    fadeIn(animationSpec = tween(220))
+            },
+            exitTransition = { fadeOut(animationSpec = tween(180)) },
+            popEnterTransition = { fadeIn(animationSpec = tween(220)) },
+            popExitTransition = {
+                slideOutHorizontally(targetOffsetX = { it / 4 }, animationSpec = tween(240)) +
+                    fadeOut(animationSpec = tween(180))
+            }
+        ) {
             RegisterScreen(
                 viewModel = authViewModel,
                 onNavigateToLogin = {
@@ -94,7 +115,19 @@ fun AppNavGraph(
             )
         }
 
-        composable(Screen.Kategori.route) {
+        composable(
+            route = Screen.Kategori.route,
+            enterTransition = {
+                slideInHorizontally(initialOffsetX = { it / 4 }, animationSpec = tween(260)) +
+                    fadeIn(animationSpec = tween(220))
+            },
+            exitTransition = { fadeOut(animationSpec = tween(180)) },
+            popEnterTransition = { fadeIn(animationSpec = tween(220)) },
+            popExitTransition = {
+                slideOutHorizontally(targetOffsetX = { it / 4 }, animationSpec = tween(240)) +
+                    fadeOut(animationSpec = tween(180))
+            }
+        ) {
             val kategoriViewModel: KategoriViewModel = viewModel(factory = factory)
             KategoriListScreen(
                 viewModel = kategoriViewModel,
@@ -153,7 +186,19 @@ fun AppNavGraph(
             )
         }
 
-        composable(Screen.Target.route) {
+        composable(
+            route = Screen.Target.route,
+            enterTransition = {
+                slideInHorizontally(initialOffsetX = { it / 4 }, animationSpec = tween(260)) +
+                    fadeIn(animationSpec = tween(220))
+            },
+            exitTransition = { fadeOut(animationSpec = tween(180)) },
+            popEnterTransition = { fadeIn(animationSpec = tween(220)) },
+            popExitTransition = {
+                slideOutHorizontally(targetOffsetX = { it / 4 }, animationSpec = tween(240)) +
+                    fadeOut(animationSpec = tween(180))
+            }
+        ) {
             val targetViewModel: TargetViewModel = viewModel(factory = factory)
             TargetListScreen(
                 viewModel = targetViewModel,
@@ -193,7 +238,19 @@ fun AppNavGraph(
             )
         }
 
-        composable(Screen.Laporan.route) {
+        composable(
+            route = Screen.Laporan.route,
+            enterTransition = {
+                slideInHorizontally(initialOffsetX = { it / 4 }, animationSpec = tween(260)) +
+                    fadeIn(animationSpec = tween(220))
+            },
+            exitTransition = { fadeOut(animationSpec = tween(180)) },
+            popEnterTransition = { fadeIn(animationSpec = tween(220)) },
+            popExitTransition = {
+                slideOutHorizontally(targetOffsetX = { it / 4 }, animationSpec = tween(240)) +
+                    fadeOut(animationSpec = tween(180))
+            }
+        ) {
             val laporanViewModel: LaporanViewModel = viewModel(factory = factory)
             LaporanLokalScreen(
                 viewModel = laporanViewModel,
@@ -207,7 +264,17 @@ fun AppNavGraph(
                 navArgument("bacaanId") { type = NavType.IntType },
                 navArgument("initialPage") { type = NavType.IntType },
                 navArgument("judul") { type = NavType.StringType }
-            )
+            ),
+            enterTransition = {
+                slideInHorizontally(initialOffsetX = { it / 4 }, animationSpec = tween(260)) +
+                    fadeIn(animationSpec = tween(220))
+            },
+            exitTransition = { fadeOut(animationSpec = tween(180)) },
+            popEnterTransition = { fadeIn(animationSpec = tween(220)) },
+            popExitTransition = {
+                slideOutHorizontally(targetOffsetX = { it / 4 }, animationSpec = tween(240)) +
+                    fadeOut(animationSpec = tween(180))
+            }
         ) { backStackEntry ->
             val pdfViewerViewModel: PdfViewerViewModel = viewModel(factory = factory)
             val bacaanId = backStackEntry.arguments?.getInt("bacaanId") ?: 0

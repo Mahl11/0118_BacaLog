@@ -1,5 +1,9 @@
 package com.example.bacalog.ui.screens.home
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -25,7 +29,6 @@ import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.SportsScore
@@ -45,6 +48,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -82,7 +88,10 @@ fun HomeScreen(
     val isLoading by homeViewModel.isLoading.collectAsState()
     val errorMessage by homeViewModel.errorMessage.collectAsState()
 
+    var isHeroVisible by remember { mutableStateOf(false) }
+
     LaunchedEffect(Unit) {
+        isHeroVisible = true
         homeViewModel.loadStatistik()
     }
 
@@ -118,7 +127,12 @@ fun HomeScreen(
                     ),
                 verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium))
             ) {
-            // 1. Banner Sambutan Pengguna Personal
+            // 1. Banner Sambutan Pengguna Personal (dengan animasi masuk halus)
+            AnimatedVisibility(
+                visible = isHeroVisible,
+                enter = fadeIn(animationSpec = tween(320)) +
+                    slideInVertically(initialOffsetY = { -it / 8 }, animationSpec = tween(320))
+            ) {
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(dimensionResource(R.dimen.card_corner_radius)),
@@ -211,6 +225,7 @@ fun HomeScreen(
                         }
                     }
                 }
+            }
             }
 
             if (!errorMessage.isNullOrBlank()) {
@@ -391,33 +406,6 @@ fun HomeScreen(
                 warnaIkon = MaterialTheme.colorScheme.primary,
                 warnaLatarIkon = IndigoSecondary.copy(alpha = 0.12f),
                 onClick = { onNavigate(Screen.Laporan.route) }
-            )
-
-            MenuCard(
-                judul = stringResource(R.string.menu_bacaan_judul),
-                deskripsi = stringResource(R.string.menu_bacaan_desc),
-                ikon = Icons.AutoMirrored.Filled.MenuBook,
-                warnaIkon = IndigoTertiary,
-                warnaLatarIkon = IndigoTertiary.copy(alpha = 0.14f),
-                onClick = { onNavigate(Screen.Bacaan.route) }
-            )
-
-            MenuCard(
-                judul = stringResource(R.string.menu_progres_judul),
-                deskripsi = stringResource(R.string.menu_progres_desc),
-                ikon = Icons.AutoMirrored.Filled.Assignment,
-                warnaIkon = WarningAmber,
-                warnaLatarIkon = WarningAmber.copy(alpha = 0.14f),
-                onClick = { onNavigate(Screen.Progres.route) }
-            )
-
-            MenuCard(
-                judul = stringResource(R.string.menu_profil_judul),
-                deskripsi = stringResource(R.string.menu_profil_desc),
-                ikon = Icons.Default.Person,
-                warnaIkon = MaterialTheme.colorScheme.secondary,
-                warnaLatarIkon = MaterialTheme.colorScheme.secondaryContainer,
-                onClick = { onNavigate(Screen.Profil.route) }
             )
         }
         }

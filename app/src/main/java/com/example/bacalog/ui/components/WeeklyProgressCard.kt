@@ -1,6 +1,8 @@
 package com.example.bacalog.ui.components
 
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -93,6 +95,10 @@ fun WeeklyProgressCard(
                         val isToday = index == points.lastIndex
                         val animatedFraction by animateFloatAsState(
                             targetValue = point.barFraction,
+                            animationSpec = spring(
+                                dampingRatio = Spring.DampingRatioMediumBouncy,
+                                stiffness = Spring.StiffnessLow
+                            ),
                             label = "weekly_bar_$index"
                         )
                         val barColor = when {

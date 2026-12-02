@@ -1,5 +1,7 @@
 package com.example.bacalog.ui.components
 
+import androidx.compose.animation.core.animateIntAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -16,6 +18,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -65,8 +68,19 @@ fun StatistikCard(
                 )
             }
             Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
+            val numericValue = nilai.toIntOrNull()
+            val displayNilai = if (numericValue != null) {
+                val animatedCount by animateIntAsState(
+                    targetValue = numericValue,
+                    animationSpec = tween(durationMillis = 500),
+                    label = "stat_counter"
+                )
+                animatedCount.toString()
+            } else {
+                nilai
+            }
             Text(
-                text = nilai,
+                text = displayNilai,
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface
