@@ -130,13 +130,8 @@ fun LaporanLokalScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding),
-            contentPadding = PaddingValues(
-                start = dimensionResource(R.dimen.padding_large),
-                top = dimensionResource(R.dimen.padding_large),
-                end = dimensionResource(R.dimen.padding_large),
-                bottom = dimensionResource(R.dimen.padding_large)
-            ),
-            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_large))
+            contentPadding = PaddingValues(dimensionResource(R.dimen.padding_medium)),
+            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium))
         ) {
             // 1. Banner Card: Informasi Internal Storage & Tombol Ekspor
             item {
@@ -177,7 +172,7 @@ fun LaporanLokalScreen(
                                 Text(
                                     text = stringResource(R.string.laporan_banner_subjudul),
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.primary,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f),
                                     fontWeight = FontWeight.SemiBold
                                 )
                             }
@@ -196,7 +191,7 @@ fun LaporanLokalScreen(
                                 containerColor = MaterialTheme.colorScheme.primary,
                                 contentColor = MaterialTheme.colorScheme.onPrimary
                             ),
-                            shape = RoundedCornerShape(dimensionResource(R.dimen.card_corner_radius)),
+                            shape = RoundedCornerShape(dimensionResource(R.dimen.button_corner_radius)),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             if (isExporting) {
@@ -242,7 +237,7 @@ fun LaporanLokalScreen(
                         color = MaterialTheme.colorScheme.surfaceVariant
                     ) {
                         Text(
-                            text = "${fileList.size} Berkas",
+                            text = stringResource(R.string.laporan_jumlah_berkas, fileList.size),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary,
@@ -294,7 +289,8 @@ fun LaporanLokalScreen(
                     FileLaporanCard(
                         file = file,
                         onBacaClick = { viewModel.bacaFile(file) },
-                        onDeleteClick = { viewModel.openDeleteDialog(file) }
+                        onDeleteClick = { viewModel.openDeleteDialog(file) },
+                        modifier = Modifier.animateItem()
                     )
                 }
             }
@@ -366,7 +362,7 @@ fun FileLaporanCard(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = ".TXT",
+                    text = stringResource(R.string.laporan_badge_txt),
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onPrimaryContainer

@@ -341,7 +341,7 @@ fun RegisterScreen(
                             shape = RoundedCornerShape(dimensionResource(R.dimen.button_corner_radius)),
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(dimensionResource(R.dimen.auth_header_icon_size) - dimensionResource(R.dimen.padding_medium))
+                                .height(dimensionResource(R.dimen.button_height))
                         ) {
                             if (uiState is AuthUiState.Loading) {
                                 CircularProgressIndicator(

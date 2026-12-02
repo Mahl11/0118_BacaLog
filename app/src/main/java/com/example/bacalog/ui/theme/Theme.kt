@@ -13,12 +13,18 @@ import androidx.compose.ui.platform.LocalContext
 
 private val DarkColorScheme = darkColorScheme(
     primary = IndigoSecondary,
+    onPrimary = Color.White,
     secondary = IndigoTertiary,
+    onSecondary = Color.White,
+    secondaryContainer = DarkTealContainer,
+    onSecondaryContainer = OnDarkTealContainer,
     tertiary = IndigoContainer,
     primaryContainer = IndigoPrimary,
     onPrimaryContainer = IndigoContainer,
     background = Color(0xFF0F172A),
+    onBackground = Color(0xFFF8FAFC),
     surface = Color(0xFF1E293B),
+    onSurface = Color(0xFFF8FAFC),
     surfaceVariant = Color(0xFF334155),
     onSurfaceVariant = Color(0xFFCBD5E1),
     outlineVariant = DarkBorder
@@ -26,10 +32,16 @@ private val DarkColorScheme = darkColorScheme(
 
 private val LightColorScheme = lightColorScheme(
     primary = IndigoPrimary,
+    onPrimary = Color.White,
     secondary = IndigoSecondary,
+    onSecondary = Color.White,
+    secondaryContainer = TealContainer,
+    onSecondaryContainer = OnTealContainer,
     tertiary = IndigoTertiary,
     background = SlateBackground,
+    onBackground = SlateTextPrimary,
     surface = SlateSurface,
+    onSurface = SlateTextPrimary,
     surfaceVariant = SlateCard,
     onSurfaceVariant = SlateTextSecondary,
     primaryContainer = IndigoContainer,

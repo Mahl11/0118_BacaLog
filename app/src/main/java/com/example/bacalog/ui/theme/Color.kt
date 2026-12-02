@@ -8,6 +8,10 @@ val IndigoSecondary = Color(0xFF3B82F6)     // Vibrant Blue
 val IndigoTertiary = Color(0xFF0D9488)      // Teal Aksen
 val IndigoContainer = Color(0xFFDBEAFE)     // Soft Blue Container
 val OnIndigoContainer = Color(0xFF1E3A8A)
+val TealContainer = Color(0xFFCCFBF1)       // Soft Teal Container (Light Mode)
+val OnTealContainer = Color(0xFF115E59)     // Deep Teal Text (Light Mode)
+val DarkTealContainer = Color(0xFF134E4A)   // Dark Teal Container (Dark Mode)
+val OnDarkTealContainer = Color(0xFF99F6E4) // Light Teal Text (Dark Mode)
 
 // Palet Netral & Background
 val SlateBackground = Color(0xFFF1F5F9)     // Light Slate Background
