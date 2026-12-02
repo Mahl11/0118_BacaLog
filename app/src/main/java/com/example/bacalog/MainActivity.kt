@@ -1,11 +1,14 @@
 package com.example.bacalog
 
+import android.graphics.Color as AndroidColor
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,8 +22,10 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -43,8 +48,23 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            BacaLogTheme {
-                val factory = ViewModelFactory(applicationContext)
+            val darkTheme = isSystemInDarkTheme()
+            DisposableEffect(darkTheme) {
+                enableEdgeToEdge(
+                    statusBarStyle = SystemBarStyle.auto(
+                        AndroidColor.TRANSPARENT,
+                        AndroidColor.TRANSPARENT
+                    ) { darkTheme },
+                    navigationBarStyle = SystemBarStyle.auto(
+                        AndroidColor.argb(0xe6, 0xFF, 0xFF, 0xFF),
+                        AndroidColor.argb(0x80, 0x1b, 0x1b, 0x1b)
+                    ) { darkTheme }
+                )
+                onDispose {}
+            }
+
+            BacaLogTheme(darkTheme = darkTheme) {
+                val factory = remember { ViewModelFactory(applicationContext) }
                 val authViewModel: AuthViewModel = viewModel(factory = factory)
                 val homeViewModel: HomeViewModel = viewModel(factory = factory)
                 val isUserLoggedIn by authViewModel.isUserLoggedIn.collectAsState()

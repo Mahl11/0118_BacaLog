@@ -211,7 +211,8 @@ fun TargetListScreen(
             val filters = listOf(
                 stringResource(R.string.target_status_semua),
                 stringResource(R.string.target_status_berjalan),
-                stringResource(R.string.target_status_tercapai)
+                stringResource(R.string.target_status_tercapai),
+                stringResource(R.string.target_status_tertunda)
             )
             LazyRow(
                 modifier = Modifier.fillMaxWidth(),
@@ -432,6 +433,12 @@ fun TargetItemCard(
     modifier: Modifier = Modifier
 ) {
     val isTercapai = target.statusTarget.equals("Tercapai", ignoreCase = true)
+    val isTertunda = target.statusTarget.equals("Tertunda", ignoreCase = true)
+    val statusBadgeColor = when {
+        isTercapai -> SuccessGreen
+        isTertunda -> MaterialTheme.colorScheme.error
+        else -> WarningAmber
+    }
     val capaian = target.capaianTertinggi ?: 0
     val progressRatio = ValidationUtils.calculateProgressRatio(capaian, target.targetHalaman)
 
@@ -470,7 +477,7 @@ fun TargetItemCard(
 
                 Surface(
                     shape = RoundedCornerShape(dimensionResource(R.dimen.padding_small)),
-                    color = if (isTercapai) SuccessGreen.copy(alpha = 0.15f) else WarningAmber.copy(alpha = 0.15f)
+                    color = statusBadgeColor.copy(alpha = 0.15f)
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -479,7 +486,7 @@ fun TargetItemCard(
                         Icon(
                             imageVector = if (isTercapai) Icons.Default.CheckCircle else Icons.Default.PendingActions,
                             contentDescription = null,
-                            tint = if (isTercapai) SuccessGreen else WarningAmber,
+                            tint = statusBadgeColor,
                             modifier = Modifier.size(14.dp)
                         )
                         Spacer(modifier = Modifier.width(4.dp))
@@ -487,7 +494,7 @@ fun TargetItemCard(
                             text = target.statusTarget,
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
-                            color = if (isTercapai) SuccessGreen else WarningAmber
+                            color = statusBadgeColor
                         )
                     }
                 }
@@ -780,11 +787,17 @@ fun TargetFormDialog(
                             .clickable { isStatusDropdownExpanded = !isStatusDropdownExpanded }
                     )
 
+                    val statusOptions = listOf(
+                        stringResource(R.string.target_status_berjalan),
+                        stringResource(R.string.target_status_tercapai),
+                        stringResource(R.string.target_status_tertunda)
+                    )
+
                     DropdownMenu(
                         expanded = isStatusDropdownExpanded,
                         onDismissRequest = { isStatusDropdownExpanded = false }
                     ) {
-                        listOf("Sedang Berjalan", "Tercapai").forEach { statusOption ->
+                        statusOptions.forEach { statusOption ->
                             DropdownMenuItem(
                                 text = { Text(text = statusOption) },
                                 onClick = {
@@ -808,23 +821,28 @@ fun TargetFormDialog(
             }
         },
         confirmButton = {
+            val errBacaanKosong = stringResource(R.string.target_error_bacaan_kosong)
+            val errHalamanInvalid = stringResource(R.string.target_error_halaman_invalid)
+            val errDeadlineKosong = stringResource(R.string.target_error_deadline_kosong)
+            val errDeadlineFormat = stringResource(R.string.target_error_deadline_format)
+
             Button(
                 onClick = {
                     if (selectedBacaanId <= 0) {
-                        localValidationError = "Pilih bahan bacaan terlebih dahulu"
+                        localValidationError = errBacaanKosong
                         return@Button
                     }
                     val hal = targetHalamanText.toIntOrNull()
                     if (hal == null || hal <= 0) {
-                        localValidationError = "Target halaman harus berupa angka lebih dari 0"
+                        localValidationError = errHalamanInvalid
                         return@Button
                     }
                     if (deadlineText.isBlank()) {
-                        localValidationError = "Tenggat waktu / deadline tidak boleh kosong"
+                        localValidationError = errDeadlineKosong
                         return@Button
                     }
                     if (!ValidationUtils.isValidIsoDate(deadlineText)) {
-                        localValidationError = "Format deadline harus YYYY-MM-DD (contoh: 2026-11-30)"
+                        localValidationError = errDeadlineFormat
                         return@Button
                     }
 
