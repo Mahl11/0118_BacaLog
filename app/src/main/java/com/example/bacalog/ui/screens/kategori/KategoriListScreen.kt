@@ -181,29 +181,40 @@ fun KategoriListScreen(
                         modifier = Modifier.fillMaxSize(),
                         contentAlignment = Alignment.Center
                     ) {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small)),
-                            modifier = Modifier.padding(dimensionResource(R.dimen.padding_large))
+                        Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(dimensionResource(R.dimen.padding_small)),
+                            shape = RoundedCornerShape(dimensionResource(R.dimen.card_corner_radius)),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                         ) {
-                            Icon(
-                                imageVector = Icons.Default.FolderOpen,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
-                                modifier = Modifier.size(64.dp)
-                            )
-                            Text(
-                                text = if (searchQuery.isNotBlank()) stringResource(R.string.kategori_tidak_ditemukan) else stringResource(R.string.kategori_kosong_judul),
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Text(
-                                text = if (searchQuery.isNotBlank()) stringResource(R.string.kategori_tidak_ditemukan_desc) else stringResource(R.string.kategori_kosong_desc),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                textAlign = TextAlign.Center
-                            )
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small)),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(dimensionResource(R.dimen.padding_large))
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.FolderOpen,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.55f),
+                                    modifier = Modifier.size(56.dp)
+                                )
+                                Text(
+                                    text = if (searchQuery.isNotBlank()) stringResource(R.string.kategori_tidak_ditemukan) else stringResource(R.string.kategori_kosong_judul),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = if (searchQuery.isNotBlank()) stringResource(R.string.kategori_tidak_ditemukan_desc) else stringResource(R.string.kategori_kosong_desc),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    textAlign = TextAlign.Center
+                                )
+                            }
                         }
                     }
                 }
@@ -254,7 +265,8 @@ fun KategoriListScreen(
                                 kategori = kategori,
                                 onOpenClick = { onOpenFolder(kategori) },
                                 onEditClick = { viewModel.openEditDialog(kategori) },
-                                onDeleteClick = { viewModel.openDeleteDialog(kategori) }
+                                onDeleteClick = { viewModel.openDeleteDialog(kategori) },
+                                modifier = Modifier.animateItem()
                             )
                         }
                     }
@@ -352,7 +364,7 @@ private fun KategoriItemCard(
                 Icon(
                     imageVector = Icons.Default.Folder,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
                     modifier = Modifier.size(dimensionResource(R.dimen.icon_size_medium))
                 )
             }

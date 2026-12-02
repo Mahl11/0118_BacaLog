@@ -1,7 +1,9 @@
 package com.example.bacalog.ui.screens.progres
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -62,6 +64,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -322,7 +325,8 @@ fun ProgresListScreen(
                             ProgresItemCard(
                                 progres = item,
                                 onEditClick = { viewModel.openEditDialog(item) },
-                                onDeleteClick = { viewModel.openDeleteDialog(item) }
+                                onDeleteClick = { viewModel.openDeleteDialog(item) },
+                                modifier = Modifier.animateItem()
                             )
                         }
                     }
@@ -616,8 +620,12 @@ fun AddEditProgresDialog(
                     }
                 }
 
-                // Dropdown Pemilihan Bahan Bacaan (Seragam OutlinedTextField)
+                // Dropdown Pemilihan Bahan Bacaan (Klik seluruh area field)
                 Box(modifier = Modifier.fillMaxWidth()) {
+                    val arrowRotation by animateFloatAsState(
+                        targetValue = if (dropdownExpanded) 180f else 0f,
+                        label = "progres_bacaan_arrow_rotation"
+                    )
                     OutlinedTextField(
                         value = selectedBacaanTitle,
                         onValueChange = {},
@@ -625,15 +633,20 @@ fun AddEditProgresDialog(
                         singleLine = true,
                         label = { Text(stringResource(R.string.progres_bacaan_label)) },
                         trailingIcon = {
-                            IconButton(onClick = { dropdownExpanded = !dropdownExpanded }) {
-                                Icon(
-                                    imageVector = Icons.Default.ArrowDropDown,
-                                    contentDescription = null
-                                )
-                            }
+                            Icon(
+                                imageVector = Icons.Default.ArrowDropDown,
+                                contentDescription = null,
+                                modifier = Modifier.rotate(arrowRotation)
+                            )
                         },
                         shape = RoundedCornerShape(dimensionResource(R.dimen.input_corner_radius)),
                         modifier = Modifier.fillMaxWidth()
+                    )
+
+                    Box(
+                        modifier = Modifier
+                            .matchParentSize()
+                            .clickable { dropdownExpanded = !dropdownExpanded }
                     )
 
                     DropdownMenu(

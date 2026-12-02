@@ -2,6 +2,7 @@ package com.example.bacalog.ui.screens.target
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -71,6 +72,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -360,7 +362,8 @@ fun TargetListScreen(
                                     target = target,
                                     onEdit = { viewModel.openEditDialog(target) },
                                     onDelete = { viewModel.openDeleteDialog(target) },
-                                    onToggleStatus = { viewModel.toggleStatus(target) }
+                                    onToggleStatus = { viewModel.toggleStatus(target) },
+                                    modifier = Modifier.animateItem()
                                 )
                             }
                         }
@@ -656,8 +659,12 @@ fun TargetFormDialog(
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
             ) {
-                // Dropdown Pilihan Bahan Bacaan (Seragam OutlinedTextField)
+                // Dropdown Pilihan Bahan Bacaan (Klik seluruh area field)
                 Box(modifier = Modifier.fillMaxWidth()) {
+                    val bacaanArrowRotation by animateFloatAsState(
+                        targetValue = if (isBacaanDropdownExpanded) 180f else 0f,
+                        label = "target_bacaan_arrow_rotation"
+                    )
                     OutlinedTextField(
                         value = selectedBacaanTitle,
                         onValueChange = {},
@@ -665,15 +672,20 @@ fun TargetFormDialog(
                         singleLine = true,
                         label = { Text(text = stringResource(R.string.target_bacaan_label)) },
                         trailingIcon = {
-                            IconButton(onClick = { isBacaanDropdownExpanded = !isBacaanDropdownExpanded }) {
-                                Icon(
-                                    imageVector = Icons.Default.ArrowDropDown,
-                                    contentDescription = null
-                                )
-                            }
+                            Icon(
+                                imageVector = Icons.Default.ArrowDropDown,
+                                contentDescription = null,
+                                modifier = Modifier.rotate(bacaanArrowRotation)
+                            )
                         },
                         shape = RoundedCornerShape(dimensionResource(R.dimen.input_corner_radius)),
                         modifier = Modifier.fillMaxWidth()
+                    )
+
+                    Box(
+                        modifier = Modifier
+                            .matchParentSize()
+                            .clickable { isBacaanDropdownExpanded = !isBacaanDropdownExpanded }
                     )
 
                     DropdownMenu(
@@ -739,8 +751,12 @@ fun TargetFormDialog(
                     placeholder = stringResource(R.string.target_deadline_placeholder)
                 )
 
-                // Dropdown Status Target (Seragam OutlinedTextField)
+                // Dropdown Status Target (Klik seluruh area field)
                 Box(modifier = Modifier.fillMaxWidth()) {
+                    val statusArrowRotation by animateFloatAsState(
+                        targetValue = if (isStatusDropdownExpanded) 180f else 0f,
+                        label = "target_status_arrow_rotation"
+                    )
                     OutlinedTextField(
                         value = selectedStatus,
                         onValueChange = {},
@@ -748,15 +764,20 @@ fun TargetFormDialog(
                         singleLine = true,
                         label = { Text(text = stringResource(R.string.target_status_label)) },
                         trailingIcon = {
-                            IconButton(onClick = { isStatusDropdownExpanded = !isStatusDropdownExpanded }) {
-                                Icon(
-                                    imageVector = Icons.Default.ArrowDropDown,
-                                    contentDescription = null
-                                )
-                            }
+                            Icon(
+                                imageVector = Icons.Default.ArrowDropDown,
+                                contentDescription = null,
+                                modifier = Modifier.rotate(statusArrowRotation)
+                            )
                         },
                         shape = RoundedCornerShape(dimensionResource(R.dimen.input_corner_radius)),
                         modifier = Modifier.fillMaxWidth()
+                    )
+
+                    Box(
+                        modifier = Modifier
+                            .matchParentSize()
+                            .clickable { isStatusDropdownExpanded = !isStatusDropdownExpanded }
                     )
 
                     DropdownMenu(

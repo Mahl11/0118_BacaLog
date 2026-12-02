@@ -175,12 +175,12 @@ fun ProfilScreen(
                 .fillMaxSize()
                 .padding(innerPadding),
             contentPadding = PaddingValues(
-                start = dimensionResource(R.dimen.padding_large),
-                top = dimensionResource(R.dimen.padding_large),
-                end = dimensionResource(R.dimen.padding_large),
+                start = dimensionResource(R.dimen.padding_medium),
+                top = dimensionResource(R.dimen.padding_medium),
+                end = dimensionResource(R.dimen.padding_medium),
                 bottom = 88.dp
             ),
-            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_large))
+            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium))
         ) {
             // 1. Kartu Informasi Profil Pengguna
             item {
@@ -262,7 +262,7 @@ fun ProfilScreen(
                         Icon(
                             imageVector = Icons.Default.Search,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     },
                     trailingIcon = {
@@ -374,7 +374,8 @@ fun ProfilScreen(
                             fokus = fokus,
                             onToggleStatus = { viewModel.toggleFokusStatus(fokus) },
                             onEditClick = { viewModel.openEditFokusDialog(fokus) },
-                            onDeleteClick = { viewModel.openDeleteFokusDialog(fokus) }
+                            onDeleteClick = { viewModel.openDeleteFokusDialog(fokus) },
+                            modifier = Modifier.animateItem()
                         )
                     }
                 }

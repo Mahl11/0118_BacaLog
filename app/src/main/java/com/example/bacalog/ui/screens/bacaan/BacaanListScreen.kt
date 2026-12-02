@@ -6,6 +6,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -76,6 +77,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
@@ -382,29 +384,40 @@ fun BacaanListScreen(
                             modifier = Modifier.fillMaxSize(),
                             contentAlignment = Alignment.Center
                         ) {
-                            Column(
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small)),
-                                modifier = Modifier.padding(dimensionResource(R.dimen.padding_large))
+                            Card(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(dimensionResource(R.dimen.padding_small)),
+                                shape = RoundedCornerShape(dimensionResource(R.dimen.card_corner_radius)),
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                             ) {
-                                Icon(
-                                    imageVector = if (isSearchingOrFiltering) Icons.Default.Search else Icons.AutoMirrored.Filled.MenuBook,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
-                                    modifier = Modifier.size(64.dp)
-                                )
-                                Text(
-                                    text = if (isSearchingOrFiltering) stringResource(R.string.bacaan_tidak_ditemukan) else stringResource(R.string.bacaan_kosong_judul),
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                                Text(
-                                    text = if (isSearchingOrFiltering) stringResource(R.string.bacaan_tidak_ditemukan_desc) else stringResource(R.string.bacaan_kosong_desc),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    textAlign = TextAlign.Center
-                                )
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small)),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(dimensionResource(R.dimen.padding_large))
+                                ) {
+                                    Icon(
+                                        imageVector = if (isSearchingOrFiltering) Icons.Default.Search else Icons.AutoMirrored.Filled.MenuBook,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.55f),
+                                        modifier = Modifier.size(56.dp)
+                                    )
+                                    Text(
+                                        text = if (isSearchingOrFiltering) stringResource(R.string.bacaan_tidak_ditemukan) else stringResource(R.string.bacaan_kosong_judul),
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                    Text(
+                                        text = if (isSearchingOrFiltering) stringResource(R.string.bacaan_tidak_ditemukan_desc) else stringResource(R.string.bacaan_kosong_desc),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        textAlign = TextAlign.Center
+                                    )
+                                }
                             }
                         }
                     }
@@ -462,7 +475,8 @@ fun BacaanListScreen(
                                         pdfPickerLauncher.launch(arrayOf("application/pdf"))
                                     },
                                     onOpenPdfClick = { onOpenPdf(bacaan) },
-                                    onRemovePdfClick = { bacaanForPdfDelete = bacaan }
+                                    onRemovePdfClick = { bacaanForPdfDelete = bacaan },
+                                    modifier = Modifier.animateItem()
                                 )
                             }
                         }
@@ -894,10 +908,14 @@ private fun AddEditBacaanDialog(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
             ) {
-                // 1. Dropdown Pilih Kategori Topik
+                // 1. Dropdown Pilih Kategori Topik (Klik seluruh area field)
                 Box(modifier = Modifier.fillMaxWidth()) {
                     val kategoriSelectedName = kategoriList.find { it.id == selectedKategoriId }?.namaTopik
                         ?: stringResource(R.string.bacaan_kategori_pilih)
+                    val kategoriArrowRotation by animateFloatAsState(
+                        targetValue = if (isKategoriExpanded) 180f else 0f,
+                        label = "kategori_arrow_rotation"
+                    )
 
                     OutlinedTextField(
                         value = kategoriSelectedName,
@@ -906,12 +924,20 @@ private fun AddEditBacaanDialog(
                         singleLine = true,
                         label = { Text(stringResource(R.string.bacaan_kategori_label)) },
                         trailingIcon = {
-                            IconButton(onClick = { isKategoriExpanded = !isKategoriExpanded }) {
-                                Icon(Icons.Default.ArrowDropDown, contentDescription = null)
-                            }
+                            Icon(
+                                imageVector = Icons.Default.ArrowDropDown,
+                                contentDescription = null,
+                                modifier = Modifier.rotate(kategoriArrowRotation)
+                            )
                         },
                         shape = RoundedCornerShape(dimensionResource(R.dimen.input_corner_radius)),
                         modifier = Modifier.fillMaxWidth()
+                    )
+
+                    Box(
+                        modifier = Modifier
+                            .matchParentSize()
+                            .clickable { isKategoriExpanded = !isKategoriExpanded }
                     )
 
                     DropdownMenu(
@@ -1092,20 +1118,32 @@ private fun AddEditBacaanDialog(
                     modifier = Modifier.fillMaxWidth()
                 )
 
-                // 5. Dropdown Status Baca
+                // 5. Dropdown Status Baca (Klik seluruh area field)
                 Box(modifier = Modifier.fillMaxWidth()) {
+                    val statusArrowRotation by animateFloatAsState(
+                        targetValue = if (isStatusExpanded) 180f else 0f,
+                        label = "bacaan_status_arrow_rotation"
+                    )
                     OutlinedTextField(
                         value = selectedStatus,
                         onValueChange = {},
                         readOnly = true,
                         label = { Text(stringResource(R.string.bacaan_status_label)) },
                         trailingIcon = {
-                            IconButton(onClick = { isStatusExpanded = !isStatusExpanded }) {
-                                Icon(Icons.Default.ArrowDropDown, contentDescription = null)
-                            }
+                            Icon(
+                                imageVector = Icons.Default.ArrowDropDown,
+                                contentDescription = null,
+                                modifier = Modifier.rotate(statusArrowRotation)
+                            )
                         },
                         shape = RoundedCornerShape(dimensionResource(R.dimen.input_corner_radius)),
                         modifier = Modifier.fillMaxWidth()
+                    )
+
+                    Box(
+                        modifier = Modifier
+                            .matchParentSize()
+                            .clickable { isStatusExpanded = !isStatusExpanded }
                     )
 
                     DropdownMenu(
