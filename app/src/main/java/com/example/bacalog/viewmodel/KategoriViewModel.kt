@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.bacalog.data.model.KategoriDto
 import com.example.bacalog.data.repository.KategoriRepository
+import com.example.bacalog.util.TextValidationResult
+import com.example.bacalog.util.ValidationUtils
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -99,18 +101,34 @@ class KategoriViewModel(private val repository: KategoriRepository) : ViewModel(
     }
 
     fun saveKategori(namaTopik: String, deskripsi: String?) {
-        val namaTrimmed = namaTopik.trim()
-        if (namaTrimmed.isBlank()) {
-            _dialogError.value = "Nama kategori topik tidak boleh kosong"
+        val namaCheck = ValidationUtils.validateRequiredText(
+            raw = namaTopik,
+            fieldLabel = "Nama kategori topik",
+            maxLength = ValidationUtils.MAX_LEN_TOPIK
+        )
+        if (namaCheck is TextValidationResult.Invalid) {
+            _dialogError.value = namaCheck.message
             return
         }
+        val deskripsiError = ValidationUtils.validateOptionalText(
+            raw = deskripsi,
+            fieldLabel = "Deskripsi",
+            maxLength = ValidationUtils.MAX_LEN_DESKRIPSI
+        )
+        if (deskripsiError != null) {
+            _dialogError.value = deskripsiError
+            return
+        }
+
+        val namaTrimmed = (namaCheck as TextValidationResult.Valid).value
+        val deskripsiTrimmed = ValidationUtils.normalizeOptionalText(deskripsi)
 
         viewModelScope.launch {
             val target = _kategoriBeingEdited.value
             val result = if (target == null) {
-                repository.createKategori(namaTrimmed, deskripsi?.trim())
+                repository.createKategori(namaTrimmed, deskripsiTrimmed)
             } else {
-                repository.updateKategori(target.id, namaTrimmed, deskripsi?.trim())
+                repository.updateKategori(target.id, namaTrimmed, deskripsiTrimmed)
             }
 
             result.onSuccess {

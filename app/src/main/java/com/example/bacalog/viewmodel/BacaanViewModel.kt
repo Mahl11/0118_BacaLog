@@ -10,6 +10,9 @@ import com.example.bacalog.data.model.BacaanDto
 import com.example.bacalog.data.model.KategoriDto
 import com.example.bacalog.data.repository.BacaanRepository
 import com.example.bacalog.data.repository.KategoriRepository
+import com.example.bacalog.util.IntValidationResult
+import com.example.bacalog.util.TextValidationResult
+import com.example.bacalog.util.ValidationUtils
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -136,11 +139,16 @@ class BacaanViewModel(
     }
 
     fun createQuickKategori(namaTopik: String, onCreated: (Int) -> Unit) {
-        val trimmed = namaTopik.trim()
-        if (trimmed.isBlank()) {
-            _dialogError.value = "Nama kategori topik tidak boleh kosong"
+        val namaCheck = ValidationUtils.validateRequiredText(
+            raw = namaTopik,
+            fieldLabel = "Nama kategori topik",
+            maxLength = ValidationUtils.MAX_LEN_TOPIK
+        )
+        if (namaCheck is TextValidationResult.Invalid) {
+            _dialogError.value = namaCheck.message
             return
         }
+        val trimmed = (namaCheck as TextValidationResult.Valid).value
         if (_isCreatingKategori.value) return
 
         _isCreatingKategori.value = true
@@ -244,27 +252,41 @@ class BacaanViewModel(
             _dialogError.value = "Pilih kategori topik terlebih dahulu"
             return
         }
-        if (judul.trim().isBlank()) {
-            _dialogError.value = "Judul bahan bacaan tidak boleh kosong"
+        val judulCheck = ValidationUtils.validateRequiredText(
+            raw = judul,
+            fieldLabel = "Judul bahan bacaan",
+            maxLength = ValidationUtils.MAX_LEN_JUDUL
+        )
+        if (judulCheck is TextValidationResult.Invalid) {
+            _dialogError.value = judulCheck.message
             return
         }
-        if (penulisSumber.trim().isBlank()) {
-            _dialogError.value = "Penulis atau sumber belajar tidak boleh kosong"
+        val penulisCheck = ValidationUtils.validateRequiredText(
+            raw = penulisSumber,
+            fieldLabel = "Penulis atau sumber belajar",
+            maxLength = ValidationUtils.MAX_LEN_PENULIS
+        )
+        if (penulisCheck is TextValidationResult.Invalid) {
+            _dialogError.value = penulisCheck.message
             return
         }
-        val totalHal = totalHalamanStr.trim().toIntOrNull()
-        if (totalHal == null || totalHal <= 0) {
-            _dialogError.value = "Total halaman harus berupa angka lebih dari 0"
+        val halamanCheck = ValidationUtils.validateStrictPositiveInt(totalHalamanStr, "Total halaman")
+        if (halamanCheck is IntValidationResult.Invalid) {
+            _dialogError.value = halamanCheck.message
             return
         }
+
+        val cleanJudul = (judulCheck as TextValidationResult.Valid).value
+        val cleanPenulis = (penulisCheck as TextValidationResult.Valid).value
+        val totalHal = (halamanCheck as IntValidationResult.Valid).value
 
         viewModelScope.launch {
             val target = _bacaanBeingEdited.value
             val result = if (target == null) {
                 bacaanRepository.createBacaan(
                     kategoriId = kategoriId,
-                    judul = judul.trim(),
-                    penulisSumber = penulisSumber.trim(),
+                    judul = cleanJudul,
+                    penulisSumber = cleanPenulis,
                     totalHalaman = totalHal,
                     statusBaca = statusBaca
                 )
@@ -272,8 +294,8 @@ class BacaanViewModel(
                 bacaanRepository.updateBacaan(
                     id = target.id,
                     kategoriId = kategoriId,
-                    judul = judul.trim(),
-                    penulisSumber = penulisSumber.trim(),
+                    judul = cleanJudul,
+                    penulisSumber = cleanPenulis,
                     totalHalaman = totalHal,
                     statusBaca = statusBaca
                 )

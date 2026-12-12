@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.bacalog.data.model.UserDto
 import com.example.bacalog.data.repository.AuthRepository
+import com.example.bacalog.util.TextValidationResult
+import com.example.bacalog.util.ValidationUtils
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -48,14 +50,22 @@ class AuthViewModel(private val authRepository: AuthRepository) : ViewModel() {
             return
         }
 
-        if (!android.util.Patterns.EMAIL_ADDRESS.matcher(email.trim()).matches()) {
-            _uiState.value = AuthUiState.Error("Format email tidak valid")
+        val emailCheck = ValidationUtils.validateEmailInput(email)
+        if (emailCheck is TextValidationResult.Invalid) {
+            _uiState.value = AuthUiState.Error(emailCheck.message)
+            return
+        }
+
+        val cleanEmail = (emailCheck as TextValidationResult.Valid).value
+        val cleanPassword = kataSandi.trim()
+        if (cleanPassword.length > ValidationUtils.MAX_LEN_PASSWORD) {
+            _uiState.value = AuthUiState.Error("Kata sandi maksimal ${ValidationUtils.MAX_LEN_PASSWORD} karakter")
             return
         }
 
         _uiState.value = AuthUiState.Loading
         viewModelScope.launch {
-            val result = authRepository.login(email.trim(), kataSandi)
+            val result = authRepository.login(cleanEmail, cleanPassword)
             result.onSuccess { response ->
                 _uiState.value = AuthUiState.Success(response.pengguna, response.pesan)
                 _isUserLoggedIn.value = true
@@ -71,24 +81,40 @@ class AuthViewModel(private val authRepository: AuthRepository) : ViewModel() {
             return
         }
 
-        if (!android.util.Patterns.EMAIL_ADDRESS.matcher(email.trim()).matches()) {
-            _uiState.value = AuthUiState.Error("Format email tidak valid")
+        val namaCheck = ValidationUtils.validateRequiredText(
+            raw = nama,
+            fieldLabel = "Nama lengkap",
+            maxLength = ValidationUtils.MAX_LEN_NAMA
+        )
+        if (namaCheck is TextValidationResult.Invalid) {
+            _uiState.value = AuthUiState.Error(namaCheck.message)
             return
         }
 
-        if (kataSandi.length < 6) {
-            _uiState.value = AuthUiState.Error("Kata sandi minimal 6 karakter")
+        val emailCheck = ValidationUtils.validateEmailInput(email)
+        if (emailCheck is TextValidationResult.Invalid) {
+            _uiState.value = AuthUiState.Error(emailCheck.message)
             return
         }
 
-        if (kataSandi != konfirmasiKataSandi) {
+        val passwordCheck = ValidationUtils.validatePasswordInput(kataSandi, "Kata sandi")
+        if (passwordCheck is TextValidationResult.Invalid) {
+            _uiState.value = AuthUiState.Error(passwordCheck.message)
+            return
+        }
+
+        val cleanPassword = (passwordCheck as TextValidationResult.Valid).value
+        if (cleanPassword != konfirmasiKataSandi.trim()) {
             _uiState.value = AuthUiState.Error("Konfirmasi kata sandi tidak cocok")
             return
         }
 
+        val cleanNama = (namaCheck as TextValidationResult.Valid).value
+        val cleanEmail = (emailCheck as TextValidationResult.Valid).value
+
         _uiState.value = AuthUiState.Loading
         viewModelScope.launch {
-            val result = authRepository.register(nama.trim(), email.trim(), kataSandi)
+            val result = authRepository.register(cleanNama, cleanEmail, cleanPassword)
             result.onSuccess { response ->
                 _uiState.value = AuthUiState.Success(response.pengguna, response.pesan)
                 _isUserLoggedIn.value = true
