@@ -88,6 +88,7 @@ import com.example.bacalog.ui.theme.WarningAmber
 import androidx.compose.material.icons.filled.Description
 import com.example.bacalog.ui.components.BacaLogDatePickerField
 import com.example.bacalog.ui.navigation.Screen
+import com.example.bacalog.util.IntValidationResult
 import com.example.bacalog.util.ValidationUtils
 import com.example.bacalog.viewmodel.TargetUiState
 import com.example.bacalog.viewmodel.TargetViewModel
@@ -822,7 +823,6 @@ fun TargetFormDialog(
         },
         confirmButton = {
             val errBacaanKosong = stringResource(R.string.target_error_bacaan_kosong)
-            val errHalamanInvalid = stringResource(R.string.target_error_halaman_invalid)
             val errDeadlineKosong = stringResource(R.string.target_error_deadline_kosong)
             val errDeadlineFormat = stringResource(R.string.target_error_deadline_format)
 
@@ -832,11 +832,12 @@ fun TargetFormDialog(
                         localValidationError = errBacaanKosong
                         return@Button
                     }
-                    val hal = targetHalamanText.toIntOrNull()
-                    if (hal == null || hal <= 0) {
-                        localValidationError = errHalamanInvalid
+                    val halamanCheck = ValidationUtils.validateStrictPositiveInt(targetHalamanText, "Target halaman")
+                    if (halamanCheck is IntValidationResult.Invalid) {
+                        localValidationError = halamanCheck.message
                         return@Button
                     }
+                    val hal = (halamanCheck as IntValidationResult.Valid).value
                     if (deadlineText.isBlank()) {
                         localValidationError = errDeadlineKosong
                         return@Button

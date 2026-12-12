@@ -6,6 +6,8 @@ import com.example.bacalog.data.model.BacaanDto
 import com.example.bacalog.data.model.ProgresDto
 import com.example.bacalog.data.repository.BacaanRepository
 import com.example.bacalog.data.repository.ProgresRepository
+import com.example.bacalog.util.IntValidationResult
+import com.example.bacalog.util.TextValidationResult
 import com.example.bacalog.util.ValidationUtils
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -146,16 +148,34 @@ class ProgresViewModel(
             _dialogError.value = "Format tanggal baca harus YYYY-MM-DD (contoh: 2026-11-23)"
             return
         }
-        val hal = halamanDicapaiStr.trim().toIntOrNull()
-        if (hal == null || hal <= 0) {
-            _dialogError.value = "Halaman dicapai harus berupa angka lebih dari 0"
+        val halCheck = ValidationUtils.validateStrictPositiveInt(halamanDicapaiStr, "Halaman dicapai")
+        if (halCheck is IntValidationResult.Invalid) {
+            _dialogError.value = halCheck.message
             return
         }
-        if (ringkasanMateri.trim().isBlank()) {
-            _dialogError.value = "Ringkasan materi tidak boleh kosong"
+        val hal = (halCheck as IntValidationResult.Valid).value
+
+        val ringkasanCheck = ValidationUtils.validateRequiredText(
+            raw = ringkasanMateri,
+            fieldLabel = "Ringkasan materi",
+            maxLength = ValidationUtils.MAX_LEN_RINGKASAN
+        )
+        if (ringkasanCheck is TextValidationResult.Invalid) {
+            _dialogError.value = ringkasanCheck.message
             return
         }
-        val target = targetHarianStr.trim().toIntOrNull() ?: hal
+        val cleanRingkasan = (ringkasanCheck as TextValidationResult.Valid).value
+
+        val target = if (targetHarianStr.trim().isEmpty()) {
+            hal
+        } else {
+            val targetCheck = ValidationUtils.validateStrictPositiveInt(targetHarianStr, "Target harian")
+            if (targetCheck is IntValidationResult.Invalid) {
+                _dialogError.value = targetCheck.message
+                return
+            }
+            (targetCheck as IntValidationResult.Valid).value
+        }
 
         viewModelScope.launch {
             val targetProgres = _progresBeingEdited.value
@@ -164,7 +184,7 @@ class ProgresViewModel(
                     bacaanId = bacaanId,
                     tanggalBaca = tanggalBaca.trim(),
                     halamanDicapai = hal,
-                    ringkasanMateri = ringkasanMateri.trim(),
+                    ringkasanMateri = cleanRingkasan,
                     targetHarian = target
                 )
             } else {
@@ -173,7 +193,7 @@ class ProgresViewModel(
                     bacaanId = bacaanId,
                     tanggalBaca = tanggalBaca.trim(),
                     halamanDicapai = hal,
-                    ringkasanMateri = ringkasanMateri.trim(),
+                    ringkasanMateri = cleanRingkasan,
                     targetHarian = target
                 )
             }

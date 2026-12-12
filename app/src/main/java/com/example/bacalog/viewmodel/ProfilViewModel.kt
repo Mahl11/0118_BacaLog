@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.bacalog.data.model.FokusDto
 import com.example.bacalog.data.model.UserProfilDto
 import com.example.bacalog.data.repository.ProfilRepository
+import com.example.bacalog.util.TextValidationResult
 import com.example.bacalog.util.ValidationUtils
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -148,8 +149,22 @@ class ProfilViewModel(
         passwordLama: String?,
         passwordBaru: String?
     ) {
-        if (nama.trim().isBlank()) {
-            _dialogError.value = "Nama lengkap tidak boleh kosong"
+        val namaCheck = ValidationUtils.validateRequiredText(
+            raw = nama,
+            fieldLabel = "Nama lengkap",
+            maxLength = ValidationUtils.MAX_LEN_NAMA
+        )
+        if (namaCheck is TextValidationResult.Invalid) {
+            _dialogError.value = namaCheck.message
+            return
+        }
+        val bioError = ValidationUtils.validateOptionalText(
+            raw = bio,
+            fieldLabel = "Bio belajar",
+            maxLength = ValidationUtils.MAX_LEN_BIO
+        )
+        if (bioError != null) {
+            _dialogError.value = bioError
             return
         }
         if (!passwordBaru.isNullOrBlank()) {
@@ -157,16 +172,19 @@ class ProfilViewModel(
                 _dialogError.value = "Kata sandi lama wajib diisi untuk mengganti kata sandi"
                 return
             }
-            if (passwordBaru.trim().length < 6) {
-                _dialogError.value = "Kata sandi baru minimal 6 karakter"
+            val newPwCheck = ValidationUtils.validatePasswordInput(passwordBaru, "Kata sandi baru")
+            if (newPwCheck is TextValidationResult.Invalid) {
+                _dialogError.value = newPwCheck.message
                 return
             }
         }
 
+        val cleanNama = (namaCheck as TextValidationResult.Valid).value
+
         viewModelScope.launch {
             val result = profilRepository.updateProfil(
-                nama = nama.trim(),
-                bioBelajar = bio?.trim()?.ifBlank { null },
+                nama = cleanNama,
+                bioBelajar = ValidationUtils.normalizeOptionalText(bio),
                 passwordLama = passwordLama?.trim()?.ifBlank { null },
                 passwordBaru = passwordBaru?.trim()?.ifBlank { null }
             )
@@ -204,31 +222,48 @@ class ProfilViewModel(
         targetSelesai: String?,
         statusFokus: String
     ) {
-        if (fokusMateri.trim().isBlank()) {
-            _dialogError.value = "Materi fokus belajar tidak boleh kosong"
+        val materiCheck = ValidationUtils.validateRequiredText(
+            raw = fokusMateri,
+            fieldLabel = "Materi fokus belajar",
+            maxLength = ValidationUtils.MAX_LEN_FOKUS
+        )
+        if (materiCheck is TextValidationResult.Invalid) {
+            _dialogError.value = materiCheck.message
             return
         }
-        val targetTrimmed = targetSelesai?.trim()?.ifBlank { null }
+        val ketError = ValidationUtils.validateOptionalText(
+            raw = keterangan,
+            fieldLabel = "Keterangan",
+            maxLength = ValidationUtils.MAX_LEN_KETERANGAN
+        )
+        if (ketError != null) {
+            _dialogError.value = ketError
+            return
+        }
+        val targetTrimmed = ValidationUtils.normalizeOptionalText(targetSelesai)
         if (targetTrimmed != null && !ValidationUtils.isValidIsoDate(targetTrimmed)) {
             _dialogError.value = "Format target selesai harus YYYY-MM-DD (contoh: 2026-11-30)"
             return
         }
 
+        val cleanMateri = (materiCheck as TextValidationResult.Valid).value
+        val cleanKeterangan = ValidationUtils.normalizeOptionalText(keterangan)
+
         viewModelScope.launch {
             val edited = _fokusBeingEdited.value
             val result = if (edited == null) {
                 profilRepository.createFokus(
-                    fokusMateri = fokusMateri.trim(),
-                    keterangan = keterangan?.trim()?.ifBlank { null },
-                    targetSelesai = targetSelesai?.trim()?.ifBlank { null },
+                    fokusMateri = cleanMateri,
+                    keterangan = cleanKeterangan,
+                    targetSelesai = targetTrimmed,
                     statusFokus = statusFokus
                 )
             } else {
                 profilRepository.updateFokus(
                     id = edited.id,
-                    fokusMateri = fokusMateri.trim(),
-                    keterangan = keterangan?.trim()?.ifBlank { null },
-                    targetSelesai = targetSelesai?.trim()?.ifBlank { null },
+                    fokusMateri = cleanMateri,
+                    keterangan = cleanKeterangan,
+                    targetSelesai = targetTrimmed,
                     statusFokus = statusFokus
                 )
             }

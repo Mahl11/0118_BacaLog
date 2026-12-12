@@ -3,6 +3,8 @@ package com.example.bacalog.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.bacalog.data.repository.ProgresRepository
+import com.example.bacalog.util.TextValidationResult
+import com.example.bacalog.util.ValidationUtils
 import com.example.bacalog.util.WeeklyProgressHelper
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -46,11 +48,16 @@ class PdfViewerViewModel(
             _saveError.value = "Halaman baca tidak valid"
             return
         }
-        val trimmedSummary = ringkasanMateri.trim()
-        if (trimmedSummary.isBlank()) {
-            _saveError.value = "Ringkasan materi tidak boleh kosong"
+        val summaryCheck = ValidationUtils.validateRequiredText(
+            raw = ringkasanMateri,
+            fieldLabel = "Ringkasan materi",
+            maxLength = ValidationUtils.MAX_LEN_RINGKASAN
+        )
+        if (summaryCheck is TextValidationResult.Invalid) {
+            _saveError.value = summaryCheck.message
             return
         }
+        val trimmedSummary = (summaryCheck as TextValidationResult.Valid).value
 
         _isSavingProgres.value = true
         _saveError.value = null
