@@ -1,7 +1,8 @@
 package com.example.bacalog.ui.screens.auth
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -23,16 +25,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -47,6 +43,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.dimensionResource
@@ -55,11 +52,20 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.bacalog.R
+import com.example.bacalog.ui.components.BacaLogBrandLogoCard
+import com.example.bacalog.ui.components.BacaLogGradientButton
+import com.example.bacalog.ui.components.BacaLogPillTextField
+import com.example.bacalog.ui.components.BacaLogScreenBackdrop
+import com.example.bacalog.ui.components.BacaLogWordmark
+import com.example.bacalog.ui.theme.AmberCtaEnd
+import com.example.bacalog.ui.theme.AmberCtaStart
+import com.example.bacalog.ui.theme.BlueBadgeSoft
+import com.example.bacalog.ui.theme.NavyBrand
+import com.example.bacalog.ui.theme.SkyBlueAccent
 import com.example.bacalog.viewmodel.AuthUiState
 import com.example.bacalog.viewmodel.AuthViewModel
 
@@ -72,6 +78,7 @@ fun LoginScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val focusManager = LocalFocusManager.current
+    val isDark = isSystemInDarkTheme()
 
     var emailInput by remember { mutableStateOf("") }
     var passwordInput by remember { mutableStateOf("") }
@@ -83,233 +90,250 @@ fun LoginScreen(
         }
     }
 
-    Scaffold(
-        modifier = modifier.fillMaxSize(),
-        containerColor = MaterialTheme.colorScheme.background
-    ) { innerPadding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .imePadding()
-                .padding(dimensionResource(R.dimen.padding_large)),
-            contentAlignment = Alignment.Center
-        ) {
-            Column(
+    BacaLogScreenBackdrop(
+        backgroundResId = R.drawable.bg_login_orbital,
+        applyDarkScrim = false,
+        modifier = modifier
+    ) {
+        Scaffold(
+            modifier = Modifier.fillMaxSize(),
+            containerColor = Color.Transparent
+        ) { innerPadding ->
+            Box(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState()),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
+                    .fillMaxSize()
+                    .padding(innerPadding)
+                    .imePadding()
+                    .padding(horizontal = dimensionResource(R.dimen.padding_large), vertical = 12.dp),
+                contentAlignment = Alignment.Center
             ) {
-                // Header Logo & Ikon Custom BacaLog
-                Image(
-                    painter = painterResource(id = R.drawable.logo_bacalog),
-                    contentDescription = stringResource(R.string.desc_logo_app),
-                    contentScale = ContentScale.Crop,
+                Column(
                     modifier = Modifier
-                        .size(dimensionResource(R.dimen.auth_header_icon_size))
-                        .clip(RoundedCornerShape(dimensionResource(R.dimen.card_corner_radius)))
-                )
-
-                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_medium)))
-
-                Text(
-                    text = stringResource(R.string.app_name),
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
-                )
-
-                Text(
-                    text = stringResource(R.string.app_tagline),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center
-                )
-
-                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.form_spacing_large)))
-
-                // Form Input Card
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(dimensionResource(R.dimen.card_corner_radius)),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surface
-                    ),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                    elevation = CardDefaults.cardElevation(
-                        defaultElevation = dimensionResource(R.dimen.card_elevation)
-                    )
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState()),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
                 ) {
-                    Column(
+                    // Header Logo & Wordmark BacaLog di atas latar orbital biru tua
+                    BacaLogBrandLogoCard(
+                        size = dimensionResource(R.dimen.auth_header_icon_size),
+                        sparkColor = AmberCtaStart
+                    )
+
+                    Spacer(modifier = Modifier.height(14.dp))
+
+                    BacaLogWordmark(
+                        prefixColor = Color.White,
+                        suffixColor = SkyBlueAccent,
+                        fontSize = 34.sp
+                    )
+
+                    Spacer(modifier = Modifier.height(4.dp))
+
+                    Text(
+                        text = stringResource(R.string.app_tagline),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Color.White.copy(alpha = 0.92f),
+                        textAlign = TextAlign.Center
+                    )
+
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    // Garis aksen keemasan di bawah tagline
+                    Box(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(dimensionResource(R.dimen.padding_large))
+                            .width(74.dp)
+                            .height(3.5.dp)
+                            .clip(RoundedCornerShape(50))
+                            .background(AmberCtaStart)
+                    )
+
+                    Spacer(modifier = Modifier.height(dimensionResource(R.dimen.form_spacing_large)))
+
+                    // Kartu Form Login Mengambang
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(dimensionResource(R.dimen.auth_card_corner_radius)),
+                        colors = CardDefaults.cardColors(
+                            containerColor = if (isDark) MaterialTheme.colorScheme.surface else Color.White.copy(alpha = 0.97f)
+                        ),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 10.dp)
                     ) {
-                        Text(
-                            text = stringResource(R.string.auth_login_judul),
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-
-                        Text(
-                            text = stringResource(R.string.auth_login_subjudul),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-
-                        Spacer(modifier = Modifier.height(dimensionResource(R.dimen.form_spacing)))
-
-                        // Input Email
-                        OutlinedTextField(
-                            value = emailInput,
-                            onValueChange = {
-                                emailInput = it
-                                if (uiState is AuthUiState.Error) viewModel.resetState()
-                            },
-                            label = { Text(stringResource(R.string.field_email)) },
-                            placeholder = { Text(stringResource(R.string.field_email_placeholder)) },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = Icons.Default.Email,
-                                    contentDescription = null
-                                )
-                            },
-                            singleLine = true,
-                            keyboardOptions = KeyboardOptions(
-                                keyboardType = KeyboardType.Email,
-                                imeAction = ImeAction.Next
-                            ),
-                            keyboardActions = KeyboardActions(
-                                onNext = { focusManager.moveFocus(FocusDirection.Down) }
-                            ),
-                            shape = RoundedCornerShape(dimensionResource(R.dimen.input_corner_radius)),
-                            modifier = Modifier.fillMaxWidth()
-                        )
-
-                        Spacer(modifier = Modifier.height(dimensionResource(R.dimen.form_spacing)))
-
-                        // Input Kata Sandi
-                        OutlinedTextField(
-                            value = passwordInput,
-                            onValueChange = {
-                                passwordInput = it
-                                if (uiState is AuthUiState.Error) viewModel.resetState()
-                            },
-                            label = { Text(stringResource(R.string.field_password)) },
-                            placeholder = { Text(stringResource(R.string.field_password_placeholder)) },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = Icons.Default.Lock,
-                                    contentDescription = null
-                                )
-                            },
-                            trailingIcon = {
-                                IconButton(onClick = { isPasswordVisible = !isPasswordVisible }) {
-                                    Icon(
-                                        imageVector = if (isPasswordVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff,
-                                        contentDescription = stringResource(R.string.desc_toggle_password)
-                                    )
-                                }
-                            },
-                            visualTransformation = if (isPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                            singleLine = true,
-                            keyboardOptions = KeyboardOptions(
-                                keyboardType = KeyboardType.Password,
-                                imeAction = ImeAction.Done
-                            ),
-                            keyboardActions = KeyboardActions(
-                                onDone = {
-                                    focusManager.clearFocus()
-                                    if (uiState !is AuthUiState.Loading) {
-                                        viewModel.login(emailInput, passwordInput)
-                                    }
-                                }
-                            ),
-                            shape = RoundedCornerShape(dimensionResource(R.dimen.input_corner_radius)),
-                            modifier = Modifier.fillMaxWidth()
-                        )
-
-                        // Error Banner jika ada kegagalan autentikasi
-                        if (uiState is AuthUiState.Error) {
-                            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
-                            Card(
-                                modifier = Modifier.fillMaxWidth(),
-                                colors = CardDefaults.cardColors(
-                                    containerColor = MaterialTheme.colorScheme.errorContainer
-                                ),
-                                shape = RoundedCornerShape(dimensionResource(R.dimen.button_corner_radius))
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(dimensionResource(R.dimen.padding_small)),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Info,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.error,
-                                        modifier = Modifier.size(dimensionResource(R.dimen.icon_size_small))
-                                    )
-                                    Spacer(modifier = Modifier.width(dimensionResource(R.dimen.padding_extra_small)))
-                                    Text(
-                                        text = (uiState as AuthUiState.Error).message,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onErrorContainer
-                                    )
-                                }
-                            }
-                        }
-
-                        Spacer(modifier = Modifier.height(dimensionResource(R.dimen.form_spacing_large)))
-
-                        // Tombol Masuk
-                        Button(
-                            onClick = {
-                                viewModel.login(emailInput, passwordInput)
-                            },
-                            enabled = uiState !is AuthUiState.Loading,
-                            shape = RoundedCornerShape(dimensionResource(R.dimen.button_corner_radius)),
+                        Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(dimensionResource(R.dimen.button_height))
+                                .padding(horizontal = 22.dp, vertical = 24.dp)
                         ) {
-                            if (uiState is AuthUiState.Loading) {
-                                CircularProgressIndicator(
-                                    color = MaterialTheme.colorScheme.onPrimary,
-                                    modifier = Modifier.size(dimensionResource(R.dimen.icon_size_medium))
+                            // Header sambutan dengan ikon buku mini
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(56.dp)
+                                        .clip(CircleShape)
+                                        .background(if (isDark) MaterialTheme.colorScheme.primaryContainer else BlueBadgeSoft),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Image(
+                                        painter = painterResource(id = R.drawable.logo_bacalog),
+                                        contentDescription = null,
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier
+                                            .size(40.dp)
+                                            .clip(RoundedCornerShape(10.dp))
+                                    )
+                                }
+
+                                Spacer(modifier = Modifier.width(14.dp))
+
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = stringResource(R.string.auth_login_judul),
+                                        style = MaterialTheme.typography.titleLarge,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = if (isDark) MaterialTheme.colorScheme.onSurface else NavyBrand
+                                    )
+                                    Spacer(modifier = Modifier.height(2.dp))
+                                    Text(
+                                        text = stringResource(R.string.auth_login_subjudul),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+
+                            Spacer(modifier = Modifier.height(20.dp))
+
+                            // Input Alamat Email berbentuk kapsul
+                            BacaLogPillTextField(
+                                value = emailInput,
+                                onValueChange = {
+                                    emailInput = it
+                                    if (uiState is AuthUiState.Error) viewModel.resetState()
+                                },
+                                placeholder = stringResource(R.string.field_email),
+                                leadingIcon = Icons.Default.Email,
+                                keyboardOptions = KeyboardOptions(
+                                    keyboardType = KeyboardType.Email,
+                                    imeAction = ImeAction.Next
+                                ),
+                                keyboardActions = KeyboardActions(
+                                    onNext = { focusManager.moveFocus(FocusDirection.Down) }
                                 )
-                            } else {
+                            )
+
+                            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.form_spacing)))
+
+                            // Input Kata Sandi berbentuk kapsul
+                            BacaLogPillTextField(
+                                value = passwordInput,
+                                onValueChange = {
+                                    passwordInput = it
+                                    if (uiState is AuthUiState.Error) viewModel.resetState()
+                                },
+                                placeholder = stringResource(R.string.field_password),
+                                leadingIcon = Icons.Default.Lock,
+                                isPassword = true,
+                                isPasswordVisible = isPasswordVisible,
+                                onTogglePasswordVisibility = { isPasswordVisible = !isPasswordVisible },
+                                keyboardOptions = KeyboardOptions(
+                                    keyboardType = KeyboardType.Password,
+                                    imeAction = ImeAction.Done
+                                ),
+                                keyboardActions = KeyboardActions(
+                                    onDone = {
+                                        focusManager.clearFocus()
+                                        if (uiState !is AuthUiState.Loading) {
+                                            viewModel.login(emailInput, passwordInput)
+                                        }
+                                    }
+                                )
+                            )
+
+                            // Error Banner jika validasi atau autentikasi gagal
+                            if (uiState is AuthUiState.Error) {
+                                Spacer(modifier = Modifier.height(12.dp))
+                                Card(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    colors = CardDefaults.cardColors(
+                                        containerColor = MaterialTheme.colorScheme.errorContainer
+                                    ),
+                                    shape = RoundedCornerShape(14.dp)
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(dimensionResource(R.dimen.padding_small)),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.Info,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.error,
+                                            modifier = Modifier.size(dimensionResource(R.dimen.icon_size_small))
+                                        )
+                                        Spacer(modifier = Modifier.width(dimensionResource(R.dimen.padding_extra_small)))
+                                        Text(
+                                            text = (uiState as AuthUiState.Error).message,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onErrorContainer
+                                        )
+                                    }
+                                }
+                            }
+
+                            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.form_spacing_large)))
+
+                            // Tombol Masuk Gradasi Oranye-Emas
+                            BacaLogGradientButton(
+                                text = stringResource(R.string.btn_masuk),
+                                gradientColors = listOf(AmberCtaStart, AmberCtaEnd),
+                                isLoading = uiState is AuthUiState.Loading,
+                                onClick = {
+                                    focusManager.clearFocus()
+                                    viewModel.login(emailInput, passwordInput)
+                                }
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_medium)))
+
+                    // Navigasi Bawah ke Layar Registrasi
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        Text(
+                            text = stringResource(R.string.auth_belum_punya_akun),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = Color.White.copy(alpha = 0.92f)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Box(
+                            modifier = Modifier
+                                .width(1.dp)
+                                .height(14.dp)
+                                .background(Color.White.copy(alpha = 0.55f))
+                        )
+                        TextButton(onClick = onNavigateToRegister) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text(
-                                    text = stringResource(R.string.btn_masuk),
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    fontWeight = FontWeight.SemiBold
+                                    text = stringResource(R.string.auth_link_daftar),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = SkyBlueAccent
+                                )
+                                Spacer(modifier = Modifier.height(2.dp))
+                                Box(
+                                    modifier = Modifier
+                                        .width(72.dp)
+                                        .height(2.dp)
+                                        .clip(RoundedCornerShape(50))
+                                        .background(SkyBlueAccent)
                                 )
                             }
                         }
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_large)))
-
-                // Navigasi ke Halaman Registrasi
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center
-                ) {
-                    Text(
-                        text = stringResource(R.string.auth_belum_punya_akun),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    TextButton(onClick = onNavigateToRegister) {
-                        Text(
-                            text = stringResource(R.string.auth_link_daftar),
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
-                        )
                     }
                 }
             }
