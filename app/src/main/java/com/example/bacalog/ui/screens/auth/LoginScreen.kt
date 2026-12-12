@@ -12,11 +12,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -41,7 +43,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -56,14 +57,16 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.bacalog.R
-import com.example.bacalog.ui.components.BacaLogBrandLogoCard
+import com.example.bacalog.ui.components.BacaLogCurvedUnderline
 import com.example.bacalog.ui.components.BacaLogGradientButton
+import com.example.bacalog.ui.components.BacaLogOrbitalLogoHeader
 import com.example.bacalog.ui.components.BacaLogPillTextField
 import com.example.bacalog.ui.components.BacaLogScreenBackdrop
+import com.example.bacalog.ui.components.BacaLogSparkBurst
+import com.example.bacalog.ui.components.BacaLogStatusBarStyle
 import com.example.bacalog.ui.components.BacaLogWordmark
 import com.example.bacalog.ui.theme.AmberCtaEnd
 import com.example.bacalog.ui.theme.AmberCtaStart
-import com.example.bacalog.ui.theme.BlueBadgeSoft
 import com.example.bacalog.ui.theme.NavyBrand
 import com.example.bacalog.ui.theme.SkyBlueAccent
 import com.example.bacalog.viewmodel.AuthUiState
@@ -90,11 +93,25 @@ fun LoginScreen(
         }
     }
 
+    // Ikon status bar putih di atas latar orbital biru tua
+    BacaLogStatusBarStyle(darkIcons = false)
+
     BacaLogScreenBackdrop(
         backgroundResId = R.drawable.bg_login_orbital,
         applyDarkScrim = false,
         modifier = modifier
     ) {
+        // Ilustrasi tumpukan buku biru dan daun hijau di sudut kiri bawah
+        Image(
+            painter = painterResource(id = R.drawable.illust_login_books),
+            contentDescription = null,
+            contentScale = ContentScale.FillWidth,
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .width(172.dp)
+                .navigationBarsPadding()
+        )
+
         Scaffold(
             modifier = Modifier.fillMaxSize(),
             containerColor = Color.Transparent
@@ -102,9 +119,10 @@ fun LoginScreen(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(innerPadding)
+                    .statusBarsPadding()
+                    .padding(bottom = innerPadding.calculateBottomPadding())
                     .imePadding()
-                    .padding(horizontal = dimensionResource(R.dimen.padding_large), vertical = 12.dp),
+                    .padding(horizontal = 20.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Column(
@@ -114,97 +132,86 @@ fun LoginScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
-                    // Header Logo & Wordmark BacaLog di atas latar orbital biru tua
-                    BacaLogBrandLogoCard(
-                        size = dimensionResource(R.dimen.auth_header_icon_size),
-                        sparkColor = AmberCtaStart
-                    )
+                    Spacer(modifier = Modifier.height(10.dp))
 
-                    Spacer(modifier = Modifier.height(14.dp))
+                    // Logo orbital dengan cincin elips dan bintang empat sudut
+                    BacaLogOrbitalLogoHeader(logoSize = 82.dp)
+
+                    Spacer(modifier = Modifier.height(6.dp))
 
                     BacaLogWordmark(
                         prefixColor = Color.White,
                         suffixColor = SkyBlueAccent,
-                        fontSize = 34.sp
+                        fontSize = 36.sp
                     )
 
-                    Spacer(modifier = Modifier.height(4.dp))
+                    Spacer(modifier = Modifier.height(3.dp))
 
                     Text(
                         text = stringResource(R.string.app_tagline),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = Color.White.copy(alpha = 0.92f),
+                        color = Color.White.copy(alpha = 0.94f),
                         textAlign = TextAlign.Center
                     )
 
-                    Spacer(modifier = Modifier.height(10.dp))
+                    Spacer(modifier = Modifier.height(6.dp))
 
-                    // Garis aksen keemasan di bawah tagline
-                    Box(
-                        modifier = Modifier
-                            .width(74.dp)
-                            .height(3.5.dp)
-                            .clip(RoundedCornerShape(50))
-                            .background(AmberCtaStart)
+                    // Garis lengkung keemasan di bawah tagline
+                    BacaLogCurvedUnderline(
+                        color = AmberCtaStart,
+                        width = 112.dp,
+                        strokeWidth = 3.2.dp
                     )
 
-                    Spacer(modifier = Modifier.height(dimensionResource(R.dimen.form_spacing_large)))
+                    Spacer(modifier = Modifier.height(18.dp))
 
                     // Kartu Form Login Mengambang
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(dimensionResource(R.dimen.auth_card_corner_radius)),
                         colors = CardDefaults.cardColors(
-                            containerColor = if (isDark) MaterialTheme.colorScheme.surface else Color.White.copy(alpha = 0.97f)
+                            containerColor = if (isDark) MaterialTheme.colorScheme.surface else Color.White
                         ),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 10.dp)
+                        elevation = CardDefaults.cardElevation(defaultElevation = 12.dp)
                     ) {
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 22.dp, vertical = 24.dp)
+                                .padding(horizontal = 20.dp, vertical = 22.dp)
                         ) {
-                            // Header sambutan dengan ikon buku mini
+                            // Header sambutan dengan ilustrasi 3D buku terbuka dan grafik hijau
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(56.dp)
-                                        .clip(CircleShape)
-                                        .background(if (isDark) MaterialTheme.colorScheme.primaryContainer else BlueBadgeSoft),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Image(
-                                        painter = painterResource(id = R.drawable.logo_bacalog),
-                                        contentDescription = null,
-                                        contentScale = ContentScale.Crop,
-                                        modifier = Modifier
-                                            .size(40.dp)
-                                            .clip(RoundedCornerShape(10.dp))
-                                    )
-                                }
+                                Image(
+                                    painter = painterResource(id = R.drawable.illust_login_card_book),
+                                    contentDescription = null,
+                                    contentScale = ContentScale.Fit,
+                                    modifier = Modifier.size(88.dp)
+                                )
 
-                                Spacer(modifier = Modifier.width(14.dp))
+                                Spacer(modifier = Modifier.width(12.dp))
 
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         text = stringResource(R.string.auth_login_judul),
-                                        style = MaterialTheme.typography.titleLarge,
+                                        fontSize = 19.sp,
+                                        lineHeight = 24.sp,
                                         fontWeight = FontWeight.ExtraBold,
                                         color = if (isDark) MaterialTheme.colorScheme.onSurface else NavyBrand
                                     )
-                                    Spacer(modifier = Modifier.height(2.dp))
+                                    Spacer(modifier = Modifier.height(4.dp))
                                     Text(
                                         text = stringResource(R.string.auth_login_subjudul),
                                         style = MaterialTheme.typography.bodySmall,
+                                        lineHeight = 16.sp,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                             }
 
-                            Spacer(modifier = Modifier.height(20.dp))
+                            Spacer(modifier = Modifier.height(16.dp))
 
                             // Input Alamat Email berbentuk kapsul
                             BacaLogPillTextField(
@@ -224,7 +231,7 @@ fun LoginScreen(
                                 )
                             )
 
-                            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.form_spacing)))
+                            Spacer(modifier = Modifier.height(14.dp))
 
                             // Input Kata Sandi berbentuk kapsul
                             BacaLogPillTextField(
@@ -282,22 +289,31 @@ fun LoginScreen(
                                 }
                             }
 
-                            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.form_spacing_large)))
+                            Spacer(modifier = Modifier.height(20.dp))
 
-                            // Tombol Masuk Gradasi Oranye-Emas
-                            BacaLogGradientButton(
-                                text = stringResource(R.string.btn_masuk),
-                                gradientColors = listOf(AmberCtaStart, AmberCtaEnd),
-                                isLoading = uiState is AuthUiState.Loading,
-                                onClick = {
-                                    focusManager.clearFocus()
-                                    viewModel.login(emailInput, passwordInput)
-                                }
-                            )
+                            // Tombol Masuk Gradasi Oranye-Emas dengan percikan aksen di sudut kanan atas
+                            Box(modifier = Modifier.fillMaxWidth()) {
+                                BacaLogGradientButton(
+                                    text = stringResource(R.string.btn_masuk),
+                                    gradientColors = listOf(AmberCtaStart, AmberCtaEnd),
+                                    isLoading = uiState is AuthUiState.Loading,
+                                    onClick = {
+                                        focusManager.clearFocus()
+                                        viewModel.login(emailInput, passwordInput)
+                                    }
+                                )
+                                BacaLogSparkBurst(
+                                    color = AmberCtaStart,
+                                    size = 18.dp,
+                                    modifier = Modifier
+                                        .align(Alignment.TopEnd)
+                                        .offset(x = 8.dp, y = (-12).dp)
+                                )
+                            }
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_medium)))
+                    Spacer(modifier = Modifier.height(14.dp))
 
                     // Navigasi Bawah ke Layar Registrasi
                     Row(
@@ -307,9 +323,9 @@ fun LoginScreen(
                         Text(
                             text = stringResource(R.string.auth_belum_punya_akun),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = Color.White.copy(alpha = 0.92f)
+                            color = Color.White.copy(alpha = 0.94f)
                         )
-                        Spacer(modifier = Modifier.width(8.dp))
+                        Spacer(modifier = Modifier.width(10.dp))
                         Box(
                             modifier = Modifier
                                 .width(1.dp)
@@ -324,17 +340,18 @@ fun LoginScreen(
                                     fontWeight = FontWeight.Bold,
                                     color = SkyBlueAccent
                                 )
-                                Spacer(modifier = Modifier.height(2.dp))
-                                Box(
-                                    modifier = Modifier
-                                        .width(72.dp)
-                                        .height(2.dp)
-                                        .clip(RoundedCornerShape(50))
-                                        .background(SkyBlueAccent)
+                                Spacer(modifier = Modifier.height(1.dp))
+                                BacaLogCurvedUnderline(
+                                    color = SkyBlueAccent,
+                                    width = 76.dp,
+                                    strokeWidth = 2.4.dp
                                 )
                             }
                         }
                     }
+
+                    // Ruang bawah agar tumpukan buku sudut kiri bawah tidak menutupi tautan
+                    Spacer(modifier = Modifier.height(92.dp))
                 }
             }
         }
