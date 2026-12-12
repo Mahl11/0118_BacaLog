@@ -5,6 +5,8 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,10 +16,15 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -26,17 +33,21 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.bacalog.R
+import com.example.bacalog.ui.theme.BlueBadgeSoft
+import com.example.bacalog.ui.theme.NavyBrand
+import com.example.bacalog.ui.theme.RoyalBlue
 import com.example.bacalog.util.DailyProgressPoint
 import com.example.bacalog.util.WeeklyProgressHelper
 
 /**
- * Kartu grafik batang mini untuk menampilkan halaman yang dicapai pada 7 hari terakhir di Beranda.
+ * Kartu grafik batang mini / timeline 7 hari untuk menampilkan halaman yang dicapai pada 7 hari terakhir di Beranda.
  */
 @Composable
 fun WeeklyProgressCard(
@@ -44,6 +55,11 @@ fun WeeklyProgressCard(
     modifier: Modifier = Modifier
 ) {
     val totalPages = WeeklyProgressHelper.totalPagesInWindow(points)
+    val isDark = isSystemInDarkTheme()
+    val titleColor = if (isDark) MaterialTheme.colorScheme.onSurface else NavyBrand
+    val pillBg = if (isDark) MaterialTheme.colorScheme.primaryContainer else BlueBadgeSoft
+    val pillTextColor = if (isDark) MaterialTheme.colorScheme.onPrimaryContainer else RoyalBlue
+    val accentBlue = if (isDark) MaterialTheme.colorScheme.secondary else RoyalBlue
 
     Card(
         modifier = modifier.fillMaxWidth(),
@@ -63,94 +79,170 @@ fun WeeklyProgressCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = stringResource(R.string.dashboard_grafik_judul),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.DateRange,
+                        contentDescription = null,
+                        tint = accentBlue,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Text(
+                        text = stringResource(R.string.dashboard_grafik_judul),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = titleColor
+                    )
+                }
+                Spacer(modifier = Modifier.width(8.dp))
                 Surface(
                     shape = RoundedCornerShape(50),
-                    color = MaterialTheme.colorScheme.primaryContainer
+                    color = pillBg
                 ) {
                     Text(
                         text = stringResource(R.string.dashboard_grafik_total, totalPages),
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                        color = pillTextColor,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
                     )
                 }
             }
 
             if (points.isNotEmpty()) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = dimensionResource(R.dimen.padding_extra_small)),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.Bottom
-                ) {
-                    points.forEachIndexed { index, point ->
-                        val isToday = index == points.lastIndex
-                        val animatedFraction by animateFloatAsState(
-                            targetValue = point.barFraction,
-                            animationSpec = spring(
-                                dampingRatio = Spring.DampingRatioMediumBouncy,
-                                stiffness = Spring.StiffnessLow
-                            ),
-                            label = "weekly_bar_$index"
-                        )
-                        val barColor = when {
-                            point.totalPages <= 0 -> MaterialTheme.colorScheme.surfaceVariant
-                            isToday -> MaterialTheme.colorScheme.primary
-                            else -> MaterialTheme.colorScheme.primary.copy(alpha = 0.6f)
-                        }
-
-                        Column(
-                            modifier = Modifier.weight(1f),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Bottom
-                        ) {
-                            if (totalPages > 0) {
-                                Text(
-                                    text = if (point.totalPages > 0) "${point.totalPages}" else "",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = if (isToday) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                    fontWeight = if (isToday) FontWeight.Bold else FontWeight.Normal,
-                                    maxLines = 1
-                                )
-                                Spacer(modifier = Modifier.height(2.dp))
-                            }
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(if (totalPages > 0) 72.dp else 18.dp),
-                                contentAlignment = Alignment.BottomCenter
-                            ) {
-                                val barModifier = if (point.totalPages > 0) {
-                                    Modifier
-                                        .width(20.dp)
-                                        .fillMaxHeight(animatedFraction)
-                                        .clip(RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp))
-                                        .background(barColor)
-                                } else {
-                                    Modifier
-                                        .width(20.dp)
-                                        .height(4.dp)
-                                        .clip(RoundedCornerShape(2.dp))
-                                        .background(barColor)
-                                }
-                                Box(modifier = barModifier)
-                            }
-                            Spacer(modifier = Modifier.height(6.dp))
+                if (totalPages == 0) {
+                    // Tampilan timeline titik terhubung seperti desain dasbor ketika log masih kosong
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 6.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        points.forEachIndexed { index, point ->
+                            val isToday = index == points.lastIndex
                             Text(
                                 text = point.dayLabel,
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = if (isToday) FontWeight.Bold else FontWeight.Medium,
-                                color = if (isToday) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                textAlign = TextAlign.Center
+                                color = if (isToday) accentBlue else MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.weight(1f)
                             )
+                        }
+                    }
+
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 4.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 20.dp)
+                                .height(1.5.dp)
+                                .background(MaterialTheme.colorScheme.outlineVariant)
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            points.forEachIndexed { index, _ ->
+                                val isToday = index == points.lastIndex
+                                Box(
+                                    modifier = Modifier.weight(1f),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(12.dp)
+                                            .clip(CircleShape)
+                                            .background(MaterialTheme.colorScheme.surface)
+                                            .border(
+                                                width = 1.5.dp,
+                                                color = if (isToday) accentBlue.copy(alpha = 0.65f) else MaterialTheme.colorScheme.outlineVariant,
+                                                shape = CircleShape
+                                            )
+                                    )
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = dimensionResource(R.dimen.padding_extra_small)),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.Bottom
+                    ) {
+                        points.forEachIndexed { index, point ->
+                            val isToday = index == points.lastIndex
+                            val animatedFraction by animateFloatAsState(
+                                targetValue = point.barFraction,
+                                animationSpec = spring(
+                                    dampingRatio = Spring.DampingRatioMediumBouncy,
+                                    stiffness = Spring.StiffnessLow
+                                ),
+                                label = "weekly_bar_$index"
+                            )
+                            val barColor = when {
+                                point.totalPages <= 0 -> MaterialTheme.colorScheme.surfaceVariant
+                                isToday -> accentBlue
+                                else -> accentBlue.copy(alpha = 0.6f)
+                            }
+
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Bottom
+                            ) {
+                                Text(
+                                    text = if (point.totalPages > 0) "${point.totalPages}" else "",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = if (isToday) accentBlue else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    fontWeight = if (isToday) FontWeight.Bold else FontWeight.Normal,
+                                    maxLines = 1
+                                )
+                                Spacer(modifier = Modifier.height(2.dp))
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(72.dp),
+                                    contentAlignment = Alignment.BottomCenter
+                                ) {
+                                    val barModifier = if (point.totalPages > 0) {
+                                        Modifier
+                                            .width(20.dp)
+                                            .fillMaxHeight(animatedFraction)
+                                            .clip(RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp))
+                                            .background(
+                                                brush = Brush.verticalGradient(
+                                                    colors = listOf(barColor, barColor.copy(alpha = 0.78f))
+                                                )
+                                            )
+                                    } else {
+                                        Modifier
+                                            .width(20.dp)
+                                            .height(4.dp)
+                                            .clip(RoundedCornerShape(2.dp))
+                                            .background(barColor)
+                                    }
+                                    Box(modifier = barModifier)
+                                }
+                                Spacer(modifier = Modifier.height(6.dp))
+                                Text(
+                                    text = point.dayLabel,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = if (isToday) FontWeight.Bold else FontWeight.Medium,
+                                    color = if (isToday) accentBlue else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    textAlign = TextAlign.Center
+                                )
+                            }
                         }
                     }
                 }
@@ -160,7 +252,9 @@ fun WeeklyProgressCard(
                 Text(
                     text = stringResource(R.string.dashboard_grafik_kosong),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth()
                 )
             }
         }
