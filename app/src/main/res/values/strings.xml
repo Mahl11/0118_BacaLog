@@ -1,5 +1,7 @@
 <resources>
     <string name="app_name">BacaLog</string>
+    <string name="app_name_prefix">Baca</string>
+    <string name="app_name_suffix">Log</string>
     <string name="app_tagline">Pencatat Progres Bacaan dan Belajar Mandiri</string>
 
     <!-- Tombol & Aksi Umum -->
@@ -28,9 +30,10 @@
     <string name="validasi_wajib">* Wajib diisi</string>
 
     <!-- Layar Autentikasi (Login & Register) -->
-    <string name="auth_login_judul">Selamat Datang Kembali</string>
+    <string name="auth_login_judul">Selamat Datang Kembali!</string>
     <string name="auth_login_subjudul">Masuk untuk melanjutkan pencatatan progres bacaan dan belajar Anda</string>
     <string name="auth_register_judul">Buat Akun BacaLog</string>
+    <string name="auth_register_judul_prefix">Buat Akun </string>
     <string name="auth_register_subjudul">Daftarkan diri Anda untuk mulai mengelola bahan bacaan dan target belajar</string>
     <string name="field_nama">Nama Lengkap</string>
     <string name="field_nama_placeholder">Masukkan nama lengkap Anda</string>
