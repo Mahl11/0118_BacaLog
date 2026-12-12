@@ -31,6 +31,7 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.bacalog.R
 import com.example.bacalog.ui.theme.NavyBrand
 
@@ -48,7 +49,7 @@ fun StatistikCard(
 
     Card(
         modifier = modifier,
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = warnaLatar),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         elevation = CardDefaults.cardElevation(defaultElevation = dimensionResource(R.dimen.card_elevation))
@@ -56,12 +57,12 @@ fun StatistikCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 14.dp),
+                .padding(horizontal = 12.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
                 modifier = Modifier
-                    .size(44.dp)
+                    .size(42.dp)
                     .clip(CircleShape)
                     .background(warnaAksen.copy(alpha = 0.14f)),
                 contentAlignment = Alignment.Center
@@ -70,7 +71,7 @@ fun StatistikCard(
                     imageVector = ikon,
                     contentDescription = null,
                     tint = warnaAksen,
-                    modifier = Modifier.size(22.dp)
+                    modifier = Modifier.size(21.dp)
                 )
             }
 
@@ -79,7 +80,7 @@ fun StatistikCard(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = judul,
-                    style = MaterialTheme.typography.labelMedium,
+                    fontSize = 12.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -97,7 +98,7 @@ fun StatistikCard(
                 }
                 Text(
                     text = displayNilai,
-                    style = MaterialTheme.typography.headlineSmall,
+                    fontSize = 22.sp,
                     fontWeight = FontWeight.ExtraBold,
                     color = countColor
                 )

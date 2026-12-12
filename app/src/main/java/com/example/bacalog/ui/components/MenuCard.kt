@@ -44,7 +44,7 @@ fun MenuCard(
     modifier: Modifier = Modifier
 ) {
     val isDark = isSystemInDarkTheme()
-    val cardShape = RoundedCornerShape(18.dp)
+    val cardShape = RoundedCornerShape(16.dp)
     val titleColor = if (isDark) MaterialTheme.colorScheme.onSurface else NavyBrand
 
     Card(
@@ -60,13 +60,13 @@ fun MenuCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 14.dp),
+                .padding(horizontal = 14.dp, vertical = 11.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Surface(
                 shape = CircleShape,
                 color = warnaLatarIkon,
-                modifier = Modifier.size(dimensionResource(R.dimen.menu_icon_box_size))
+                modifier = Modifier.size(42.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
