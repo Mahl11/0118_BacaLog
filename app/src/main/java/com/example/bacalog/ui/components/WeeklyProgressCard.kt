@@ -151,8 +151,7 @@ fun WeeklyProgressCard(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            points.forEachIndexed { index, _ ->
-                                val isToday = index == points.lastIndex
+                            points.forEachIndexed { _, _ ->
                                 Box(
                                     modifier = Modifier.weight(1f),
                                     contentAlignment = Alignment.Center
@@ -164,7 +163,7 @@ fun WeeklyProgressCard(
                                             .background(MaterialTheme.colorScheme.surface)
                                             .border(
                                                 width = 1.5.dp,
-                                                color = if (isToday) accentBlue.copy(alpha = 0.65f) else MaterialTheme.colorScheme.outlineVariant,
+                                                color = MaterialTheme.colorScheme.outlineVariant,
                                                 shape = CircleShape
                                             )
                                     )

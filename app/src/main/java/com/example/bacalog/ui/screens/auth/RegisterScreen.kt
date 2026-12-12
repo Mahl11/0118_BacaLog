@@ -63,7 +63,6 @@ import androidx.compose.ui.unit.sp
 import com.example.bacalog.R
 import com.example.bacalog.ui.components.BacaLogBrandLogoCard
 import com.example.bacalog.ui.components.BacaLogCurvedUnderline
-import com.example.bacalog.ui.components.BacaLogFourPointStar
 import com.example.bacalog.ui.components.BacaLogGradientButton
 import com.example.bacalog.ui.components.BacaLogPillTextField
 import com.example.bacalog.ui.components.BacaLogScreenBackdrop
@@ -119,8 +118,9 @@ fun RegisterScreen(
             contentScale = ContentScale.FillWidth,
             modifier = Modifier
                 .align(Alignment.BottomStart)
-                .width(196.dp)
                 .navigationBarsPadding()
+                .padding(start = 4.dp, bottom = 4.dp)
+                .width(205.dp)
         )
 
         Scaffold(
@@ -145,30 +145,18 @@ fun RegisterScreen(
                 ) {
                     Spacer(modifier = Modifier.height(10.dp))
 
-                    // Header Logo dengan bintang empat sudut di kiri
-                    Box(
-                        modifier = Modifier.fillMaxWidth(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        BacaLogFourPointStar(
-                            color = if (isDark) SkyBlueAccent.copy(alpha = 0.7f) else RoyalBlue.copy(alpha = 0.55f),
-                            size = 18.dp,
-                            modifier = Modifier
-                                .align(Alignment.CenterStart)
-                                .padding(start = 24.dp, top = 8.dp)
-                        )
-                        BacaLogBrandLogoCard(
-                            size = 74.dp,
-                            sparkColor = AmberCtaStart
-                        )
-                    }
+                    BacaLogBrandLogoCard(
+                        size = 74.dp,
+                        sparkColor = AmberCtaStart
+                    )
 
                     Spacer(modifier = Modifier.height(12.dp))
 
                     Text(
                         text = buildAnnotatedString {
                             withStyle(SpanStyle(color = titlePrefixColor, fontWeight = FontWeight.ExtraBold)) {
-                                append(stringResource(R.string.auth_register_judul_prefix))
+                                append(stringResource(R.string.auth_register_judul_prefix).trim())
+                                append(" ")
                             }
                             withStyle(SpanStyle(color = titleSuffixColor, fontWeight = FontWeight.ExtraBold)) {
                                 append(stringResource(R.string.app_name))
@@ -184,7 +172,8 @@ fun RegisterScreen(
                         text = stringResource(R.string.auth_register_subjudul),
                         style = MaterialTheme.typography.bodySmall,
                         color = if (isDark) Color.White.copy(alpha = 0.85f) else MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(horizontal = 20.dp)
                     )
 
                     Spacer(modifier = Modifier.height(6.dp))
@@ -390,7 +379,7 @@ fun RegisterScreen(
                                 .height(14.dp)
                                 .background(
                                     if (isDark) Color.White.copy(alpha = 0.45f)
-                                    else MaterialTheme.colorScheme.outlineVariant
+                                    else Color(0xFF64748B).copy(alpha = 0.55f)
                                 )
                         )
                         TextButton(onClick = onNavigateToLogin) {

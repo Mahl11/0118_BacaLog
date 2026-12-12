@@ -101,17 +101,6 @@ fun LoginScreen(
         applyDarkScrim = false,
         modifier = modifier
     ) {
-        // Ilustrasi tumpukan buku biru dan daun hijau di sudut kiri bawah
-        Image(
-            painter = painterResource(id = R.drawable.illust_login_books),
-            contentDescription = null,
-            contentScale = ContentScale.FillWidth,
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .width(172.dp)
-                .navigationBarsPadding()
-        )
-
         Scaffold(
             modifier = Modifier.fillMaxSize(),
             containerColor = Color.Transparent
@@ -350,8 +339,8 @@ fun LoginScreen(
                         }
                     }
 
-                    // Ruang bawah agar tumpukan buku sudut kiri bawah tidak menutupi tautan
-                    Spacer(modifier = Modifier.height(92.dp))
+                    // Ruang bawah agar teks tautan berada bersih di atas gelombang buku bawah
+                    Spacer(modifier = Modifier.height(78.dp))
                 }
             }
         }

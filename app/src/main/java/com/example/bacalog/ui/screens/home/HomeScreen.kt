@@ -142,7 +142,7 @@ fun HomeScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .statusBarsPadding()
-                        .padding(horizontal = 18.dp, vertical = 8.dp)
+                        .padding(horizontal = 18.dp, vertical = 6.dp)
                 ) {
                     BacaLogWordmark(
                         prefixColor = if (isDark) Color.White else NavyBrand,
@@ -173,9 +173,9 @@ fun HomeScreen(
                             start = 16.dp,
                             top = 0.dp,
                             end = 16.dp,
-                            bottom = 18.dp
+                            bottom = 16.dp
                         ),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     // 1. Banner Hero Bergelombang sesuai desain Dasbor BacaLog Modern
                     AnimatedVisibility(
