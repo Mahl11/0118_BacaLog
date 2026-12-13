@@ -4,9 +4,11 @@ import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,6 +16,7 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,18 +24,27 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -40,6 +52,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Alignment
@@ -73,11 +86,15 @@ import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import com.example.bacalog.R
 import com.example.bacalog.ui.theme.AmberCtaStart
+import com.example.bacalog.ui.theme.BlueBadgeSoft
+import com.example.bacalog.ui.theme.BlueHeroEnd
+import com.example.bacalog.ui.theme.BlueHeroStart
 import com.example.bacalog.ui.theme.IceIconBadge
 import com.example.bacalog.ui.theme.IceInputBorder
 import com.example.bacalog.ui.theme.IceInputFill
 import com.example.bacalog.ui.theme.NavyBrand
 import com.example.bacalog.ui.theme.RoyalBlue
+import com.example.bacalog.ui.theme.SkyBlueAccent
 
 private tailrec fun Context.findActivity(): Activity? = when (this) {
     is Activity -> this
@@ -545,4 +562,305 @@ fun BacaLogSectionTitle(
                 .background(barColor)
         )
     }
+}
+
+/**
+ * Latar belakang ilustrasi untuk layar modul dengan lapisan lembut atas agar TopBar tetap kontras.
+ */
+@Composable
+fun BacaLogSubScreenBackdrop(
+    @DrawableRes backgroundResId: Int,
+    modifier: Modifier = Modifier,
+    content: @Composable BoxScope.() -> Unit
+) {
+    val isDark = isSystemInDarkTheme()
+    BacaLogStatusBarStyle(darkIcons = !isDark)
+    BacaLogScreenBackdrop(
+        backgroundResId = backgroundResId,
+        modifier = modifier
+    ) {
+        if (!isDark) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(148.dp)
+                    .background(
+                        brush = Brush.verticalGradient(
+                            colors = listOf(
+                                Color(0xFFF3F8FF).copy(alpha = 0.84f),
+                                Color(0xFFEAF3FF).copy(alpha = 0.50f),
+                                Color.Transparent
+                            )
+                        )
+                    )
+            )
+        }
+        content()
+    }
+}
+
+/**
+ * Tombol ikon aksi melingkar seragam untuk bilah judul atas BacaLog Modern.
+ */
+@Composable
+fun BacaLogTopBarIconAction(
+    icon: ImageVector,
+    contentDescription: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val isDark = isSystemInDarkTheme()
+    val iconBg = if (isDark) {
+        MaterialTheme.colorScheme.surface.copy(alpha = 0.9f)
+    } else {
+        Color.White.copy(alpha = 0.94f)
+    }
+    val iconTint = if (isDark) SkyBlueAccent else RoyalBlue
+
+    Surface(
+        onClick = onClick,
+        shape = CircleShape,
+        color = iconBg,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        shadowElevation = 2.dp,
+        modifier = modifier.size(38.dp)
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Icon(
+                imageVector = icon,
+                contentDescription = contentDescription,
+                tint = iconTint,
+                modifier = Modifier.size(20.dp)
+            )
+        }
+    }
+}
+
+/**
+ * Bilah judul atas seragam bergaya BacaLog Modern (transparan di atas latar ilustrasi).
+ */
+@Composable
+fun BacaLogModuleTopBar(
+    title: String,
+    modifier: Modifier = Modifier,
+    onNavigateBack: (() -> Unit)? = null,
+    actions: @Composable RowScope.() -> Unit = {}
+) {
+    val isDark = isSystemInDarkTheme()
+    val titleColor = if (isDark) Color.White else NavyBrand
+    val barColor = if (isDark) SkyBlueAccent else RoyalBlue
+
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .statusBarsPadding()
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (onNavigateBack != null) {
+            BacaLogTopBarIconAction(
+                icon = Icons.AutoMirrored.Filled.ArrowBack,
+                contentDescription = stringResource(R.string.btn_kembali),
+                onClick = onNavigateBack
+            )
+            Spacer(modifier = Modifier.width(12.dp))
+        }
+
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = title,
+                fontSize = 21.sp,
+                fontWeight = FontWeight.ExtraBold,
+                color = titleColor,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Spacer(modifier = Modifier.height(3.dp))
+            Box(
+                modifier = Modifier
+                    .width(42.dp)
+                    .height(3.dp)
+                    .clip(RoundedCornerShape(50))
+                    .background(barColor)
+            )
+        }
+
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            content = actions
+        )
+    }
+}
+
+/**
+ * Kolom pencarian berbentuk kapsul putih dengan lencana ikon cari melingkar.
+ */
+@Composable
+fun BacaLogSearchPillField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    placeholder: String,
+    modifier: Modifier = Modifier
+) {
+    val isDark = isSystemInDarkTheme()
+    val containerColor = if (isDark) MaterialTheme.colorScheme.surface else Color.White
+    val borderColor = if (isDark) MaterialTheme.colorScheme.outlineVariant else IceInputBorder
+    val badgeBg = if (isDark) MaterialTheme.colorScheme.primaryContainer else BlueBadgeSoft
+    val accentBlue = if (isDark) SkyBlueAccent else RoyalBlue
+
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        placeholder = {
+            Text(
+                text = placeholder,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        },
+        leadingIcon = {
+            Box(
+                modifier = Modifier
+                    .padding(start = 6.dp)
+                    .size(34.dp)
+                    .clip(CircleShape)
+                    .background(badgeBg),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Search,
+                    contentDescription = null,
+                    tint = accentBlue,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+        },
+        trailingIcon = {
+            if (value.isNotBlank()) {
+                IconButton(onClick = { onValueChange("") }) {
+                    Icon(
+                        imageVector = Icons.Default.Clear,
+                        contentDescription = stringResource(R.string.desc_clear_search),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        },
+        singleLine = true,
+        shape = RoundedCornerShape(50),
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedContainerColor = containerColor,
+            unfocusedContainerColor = containerColor,
+            focusedBorderColor = accentBlue,
+            unfocusedBorderColor = borderColor,
+            cursorColor = accentBlue
+        ),
+        modifier = modifier.fillMaxWidth()
+    )
+}
+
+/**
+ * Tombol tambah mengambang dengan gradasi biru royal selaras dengan hero banner Beranda.
+ */
+@Composable
+fun BacaLogGradientFab(
+    onClick: () -> Unit,
+    contentDescription: String,
+    modifier: Modifier = Modifier
+) {
+    val shape = CircleShape
+    FloatingActionButton(
+        onClick = onClick,
+        shape = shape,
+        containerColor = Color.Transparent,
+        contentColor = Color.White,
+        elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 6.dp),
+        modifier = modifier.size(56.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .clip(shape)
+                .background(Brush.linearGradient(colors = listOf(BlueHeroEnd, BlueHeroStart))),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = Icons.Default.Add,
+                contentDescription = contentDescription,
+                tint = Color.White,
+                modifier = Modifier.size(26.dp)
+            )
+        }
+    }
+}
+
+/**
+ * Filter chip berbentuk kapsul seragam untuk filter folder dan status pada layar daftar.
+ */
+@Composable
+fun BacaLogFilterChip(
+    selected: Boolean,
+    onClick: () -> Unit,
+    label: String,
+    modifier: Modifier = Modifier,
+    leadingIcon: ImageVector? = null,
+    useSecondaryTint: Boolean = false
+) {
+    val isDark = isSystemInDarkTheme()
+    val selectedBg = when {
+        useSecondaryTint -> MaterialTheme.colorScheme.secondaryContainer
+        isDark -> MaterialTheme.colorScheme.primaryContainer
+        else -> BlueBadgeSoft
+    }
+    val selectedFg = when {
+        useSecondaryTint -> MaterialTheme.colorScheme.onSecondaryContainer
+        isDark -> MaterialTheme.colorScheme.onPrimaryContainer
+        else -> RoyalBlue
+    }
+    val selectedBorder = if (useSecondaryTint) {
+        MaterialTheme.colorScheme.secondary.copy(alpha = 0.55f)
+    } else {
+        RoyalBlue.copy(alpha = 0.55f)
+    }
+
+    FilterChip(
+        selected = selected,
+        onClick = onClick,
+        shape = RoundedCornerShape(50),
+        leadingIcon = if (leadingIcon != null) {
+            {
+                Icon(
+                    imageVector = leadingIcon,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp)
+                )
+            }
+        } else null,
+        label = {
+            Text(
+                text = label,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        },
+        colors = FilterChipDefaults.filterChipColors(
+            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.95f),
+            selectedContainerColor = selectedBg,
+            selectedLabelColor = selectedFg,
+            selectedLeadingIconColor = selectedFg,
+            labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            iconColor = MaterialTheme.colorScheme.onSurfaceVariant
+        ),
+        border = FilterChipDefaults.filterChipBorder(
+            enabled = true,
+            selected = selected,
+            borderColor = MaterialTheme.colorScheme.outlineVariant,
+            selectedBorderColor = selectedBorder
+        ),
+        modifier = modifier
+    )
 }
