@@ -7,6 +7,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,6 +25,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -49,9 +51,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -65,8 +64,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -77,6 +74,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -94,7 +92,17 @@ import com.example.bacalog.data.local.PdfPreviewInfo
 import com.example.bacalog.data.model.BacaanDto
 import com.example.bacalog.data.model.KategoriDto
 import com.example.bacalog.ui.components.BacaLogBottomBar
+import com.example.bacalog.ui.components.BacaLogFilterChip
+import com.example.bacalog.ui.components.BacaLogGradientFab
+import com.example.bacalog.ui.components.BacaLogModuleTopBar
+import com.example.bacalog.ui.components.BacaLogSearchPillField
+import com.example.bacalog.ui.components.BacaLogSubScreenBackdrop
+import com.example.bacalog.ui.components.BacaLogTopBarIconAction
 import com.example.bacalog.ui.navigation.Screen
+import com.example.bacalog.ui.theme.BlueBadgeSoft
+import com.example.bacalog.ui.theme.NavyBrand
+import com.example.bacalog.ui.theme.RoyalBlue
+import com.example.bacalog.ui.theme.SkyBlueAccent
 import com.example.bacalog.ui.theme.SuccessGreen
 import com.example.bacalog.ui.theme.WarningAmber
 import com.example.bacalog.viewmodel.BacaanUiState
@@ -163,321 +171,252 @@ fun BacaanListScreen(
         }
     }
 
-    Scaffold(
-        modifier = modifier.fillMaxSize(),
-        topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = stringResource(R.string.menu_bacaan_judul),
-                        fontWeight = FontWeight.Bold
-                    )
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    titleContentColor = MaterialTheme.colorScheme.primary
-                ),
-                actions = {
-                    IconButton(onClick = { onNavigate(Screen.Kategori.route) }) {
-                        Icon(
-                            imageVector = Icons.Default.Folder,
+    val isDark = isSystemInDarkTheme()
+
+    BacaLogSubScreenBackdrop(
+        backgroundResId = R.drawable.bg_edukasi_lembut,
+        modifier = modifier
+    ) {
+        Scaffold(
+            modifier = Modifier.fillMaxSize(),
+            containerColor = Color.Transparent,
+            topBar = {
+                BacaLogModuleTopBar(
+                    title = stringResource(R.string.menu_bacaan_judul),
+                    actions = {
+                        BacaLogTopBarIconAction(
+                            icon = Icons.Default.Folder,
                             contentDescription = stringResource(R.string.menu_kategori_judul),
-                            tint = MaterialTheme.colorScheme.primary
+                            onClick = { onNavigate(Screen.Kategori.route) }
                         )
                     }
-                }
-            )
-        },
-        bottomBar = {
-            BacaLogBottomBar(
-                currentRoute = Screen.Bacaan.route,
-                onNavigate = onNavigate
-            )
-        },
-        floatingActionButton = {
-            FloatingActionButton(
-                onClick = { viewModel.openAddDialog() },
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
-                shape = RoundedCornerShape(dimensionResource(R.dimen.card_corner_radius))
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Add,
+                )
+            },
+            bottomBar = {
+                BacaLogBottomBar(
+                    currentRoute = Screen.Bacaan.route,
+                    onNavigate = onNavigate
+                )
+            },
+            floatingActionButton = {
+                BacaLogGradientFab(
+                    onClick = { viewModel.openAddDialog() },
                     contentDescription = stringResource(R.string.fab_tambah_bacaan)
                 )
-            }
-        },
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-        containerColor = MaterialTheme.colorScheme.background
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-        ) {
-            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
+            },
+            snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
+        ) { innerPadding ->
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+            ) {
+                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
 
-            // 1. Search Bar Pencarian Judul / Mata Kuliah / Penulis
-            OutlinedTextField(
-                value = searchQuery,
-                onValueChange = { viewModel.onSearchQueryChanged(it) },
-                placeholder = { Text(stringResource(R.string.bacaan_search_placeholder)) },
-                leadingIcon = {
-                    Icon(
-                        imageVector = Icons.Default.Search,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                },
-                trailingIcon = {
-                    if (searchQuery.isNotBlank()) {
-                        IconButton(onClick = { viewModel.onSearchQueryChanged("") }) {
-                            Icon(
-                                imageVector = Icons.Default.Clear,
-                                contentDescription = stringResource(R.string.desc_clear_search)
+                // 1. Search Bar Pencarian Judul / Mata Kuliah / Penulis
+                BacaLogSearchPillField(
+                    value = searchQuery,
+                    onValueChange = { viewModel.onSearchQueryChanged(it) },
+                    placeholder = stringResource(R.string.bacaan_search_placeholder),
+                    modifier = Modifier.padding(horizontal = dimensionResource(R.dimen.padding_medium))
+                )
+
+                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
+
+                // 1b. Filter Folder / Kategori Topik (1-Level Foldering)
+                if (kategoriList.isNotEmpty()) {
+                    LazyRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentPadding = PaddingValues(horizontal = dimensionResource(R.dimen.padding_medium)),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        item {
+                            BacaLogFilterChip(
+                                selected = selectedKategoriFilterId == null,
+                                onClick = { viewModel.onKategoriFilterSelected(null) },
+                                leadingIcon = Icons.Default.FolderOpen,
+                                label = stringResource(R.string.bacaan_folder_semua),
+                                useSecondaryTint = true
+                            )
+                        }
+
+                        items(kategoriList, key = { it.id }) { kategori ->
+                            BacaLogFilterChip(
+                                selected = selectedKategoriFilterId == kategori.id,
+                                onClick = { viewModel.onKategoriFilterSelected(kategori.id) },
+                                leadingIcon = Icons.Default.Folder,
+                                label = kategori.namaTopik,
+                                useSecondaryTint = true
                             )
                         }
                     }
-                },
-                singleLine = true,
-                shape = RoundedCornerShape(dimensionResource(R.dimen.input_corner_radius)),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = dimensionResource(R.dimen.padding_medium))
-            )
 
-            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
+                    Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_extra_small)))
+                }
 
-            // 1b. Filter Folder / Kategori Topik (1-Level Foldering)
-            if (kategoriList.isNotEmpty()) {
+                // 2. Filter Status Chips LazyRow (Seragam Soft Blue Container + Royal Blue)
+                val filterOptions = listOf(
+                    "Semua" to stringResource(R.string.bacaan_status_semua),
+                    "Belum Dibaca" to stringResource(R.string.bacaan_status_belum),
+                    "Sedang Dibaca" to stringResource(R.string.bacaan_status_sedang),
+                    "Selesai" to stringResource(R.string.bacaan_status_selesai)
+                )
+
                 LazyRow(
                     modifier = Modifier.fillMaxWidth(),
                     contentPadding = PaddingValues(horizontal = dimensionResource(R.dimen.padding_medium)),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    item {
-                        val isAllSelected = selectedKategoriFilterId == null
-                        FilterChip(
-                            selected = isAllSelected,
-                            onClick = { viewModel.onKategoriFilterSelected(null) },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = Icons.Default.FolderOpen,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                            },
-                            label = { Text(stringResource(R.string.bacaan_folder_semua)) },
-                            colors = FilterChipDefaults.filterChipColors(
-                                containerColor = MaterialTheme.colorScheme.surface,
-                                selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-                                selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                                selectedLeadingIconColor = MaterialTheme.colorScheme.onSecondaryContainer
-                            ),
-                            border = FilterChipDefaults.filterChipBorder(
-                                enabled = true,
-                                selected = isAllSelected,
-                                borderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.45f),
-                                selectedBorderColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.5f)
-                            )
-                        )
-                    }
-
-                    items(kategoriList, key = { it.id }) { kategori ->
-                        val isFolderSelected = selectedKategoriFilterId == kategori.id
-                        FilterChip(
-                            selected = isFolderSelected,
-                            onClick = { viewModel.onKategoriFilterSelected(kategori.id) },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = Icons.Default.Folder,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                            },
-                            label = { Text(kategori.namaTopik, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                            colors = FilterChipDefaults.filterChipColors(
-                                containerColor = MaterialTheme.colorScheme.surface,
-                                selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-                                selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                                selectedLeadingIconColor = MaterialTheme.colorScheme.onSecondaryContainer
-                            ),
-                            border = FilterChipDefaults.filterChipBorder(
-                                enabled = true,
-                                selected = isFolderSelected,
-                                borderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.45f),
-                                selectedBorderColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.5f)
-                            )
+                    items(filterOptions) { (key, label) ->
+                        BacaLogFilterChip(
+                            selected = selectedStatusFilter == key,
+                            onClick = { viewModel.onStatusFilterSelected(key) },
+                            label = label
                         )
                     }
                 }
 
-                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_extra_small)))
-            }
+                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
 
-            // 2. Filter Status Chips LazyRow (Seragam Soft Blue Container + Deep Indigo, Anti Terpotong)
-            val filterOptions = listOf(
-                "Semua" to stringResource(R.string.bacaan_status_semua),
-                "Belum Dibaca" to stringResource(R.string.bacaan_status_belum),
-                "Sedang Dibaca" to stringResource(R.string.bacaan_status_sedang),
-                "Selesai" to stringResource(R.string.bacaan_status_selesai)
-            )
-
-            LazyRow(
-                modifier = Modifier.fillMaxWidth(),
-                contentPadding = PaddingValues(horizontal = dimensionResource(R.dimen.padding_medium)),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                items(filterOptions) { (key, label) ->
-                    val isSelected = selectedStatusFilter == key
-                    FilterChip(
-                        selected = isSelected,
-                        onClick = { viewModel.onStatusFilterSelected(key) },
-                        label = { Text(label) },
-                        colors = FilterChipDefaults.filterChipColors(
-                            containerColor = MaterialTheme.colorScheme.surface,
-                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                            selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer
-                        ),
-                        border = FilterChipDefaults.filterChipBorder(
-                            enabled = true,
-                            selected = isSelected,
-                            borderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.45f),
-                            selectedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
-                        )
+                if (isAttachingPdf) {
+                    LinearProgressIndicator(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = dimensionResource(R.dimen.padding_medium))
                     )
+                    Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_extra_small)))
                 }
-            }
 
-            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
-
-            if (isAttachingPdf) {
-                LinearProgressIndicator(
+                // 3. Konten Sesuai UI State
+                Box(
                     modifier = Modifier
-                        .fillMaxWidth()
+                        .fillMaxSize()
                         .padding(horizontal = dimensionResource(R.dimen.padding_medium))
-                )
-                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_extra_small)))
-            }
-
-            // 3. Konten Sesuai UI State
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = dimensionResource(R.dimen.padding_medium))
-            ) {
-                when (val state = uiState) {
-                    is BacaanUiState.Loading -> {
-                        Box(
-                            modifier = Modifier.fillMaxSize(),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
-                        }
-                    }
-                    is BacaanUiState.Empty -> {
-                        val isSearchingOrFiltering = searchQuery.trim().isNotEmpty() ||
-                            selectedStatusFilter != "Semua" ||
-                            selectedKategoriFilterId != null
-                        Box(
-                            modifier = Modifier.fillMaxSize(),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Card(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(dimensionResource(R.dimen.padding_small)),
-                                shape = RoundedCornerShape(dimensionResource(R.dimen.card_corner_radius)),
-                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                ) {
+                    when (val state = uiState) {
+                        is BacaanUiState.Loading -> {
+                            Box(
+                                modifier = Modifier.fillMaxSize(),
+                                contentAlignment = Alignment.Center
                             ) {
-                                Column(
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small)),
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(dimensionResource(R.dimen.padding_large))
-                                ) {
-                                    Icon(
-                                        imageVector = if (isSearchingOrFiltering) Icons.Default.Search else Icons.AutoMirrored.Filled.MenuBook,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.55f),
-                                        modifier = Modifier.size(56.dp)
-                                    )
-                                    Text(
-                                        text = if (isSearchingOrFiltering) stringResource(R.string.bacaan_tidak_ditemukan) else stringResource(R.string.bacaan_kosong_judul),
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.onSurface
-                                    )
-                                    Text(
-                                        text = if (isSearchingOrFiltering) stringResource(R.string.bacaan_tidak_ditemukan_desc) else stringResource(R.string.bacaan_kosong_desc),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        textAlign = TextAlign.Center
-                                    )
-                                }
+                                CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                             }
                         }
-                    }
-                    is BacaanUiState.Error -> {
-                        Box(
-                            modifier = Modifier.fillMaxSize(),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Card(
-                                colors = CardDefaults.cardColors(
-                                    containerColor = MaterialTheme.colorScheme.errorContainer
-                                ),
-                                shape = RoundedCornerShape(dimensionResource(R.dimen.card_corner_radius)),
-                                modifier = Modifier.fillMaxWidth()
+                        is BacaanUiState.Empty -> {
+                            val isSearchingOrFiltering = searchQuery.trim().isNotEmpty() ||
+                                selectedStatusFilter != "Semua" ||
+                                selectedKategoriFilterId != null
+                            Box(
+                                modifier = Modifier.fillMaxSize(),
+                                contentAlignment = Alignment.Center
                             ) {
-                                Column(
-                                    modifier = Modifier.padding(dimensionResource(R.dimen.padding_medium)),
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
+                                Card(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(dimensionResource(R.dimen.padding_small)),
+                                    shape = RoundedCornerShape(20.dp),
+                                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
                                 ) {
-                                    Text(
-                                        text = state.message,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onErrorContainer,
-                                        textAlign = TextAlign.Center
-                                    )
-                                    Button(
-                                        onClick = { viewModel.loadBacaan() },
-                                        shape = RoundedCornerShape(dimensionResource(R.dimen.button_corner_radius)),
-                                        colors = ButtonDefaults.buttonColors(
-                                            containerColor = MaterialTheme.colorScheme.error
-                                        )
+                                    Column(
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small)),
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(dimensionResource(R.dimen.padding_large))
                                     ) {
-                                        Text(stringResource(R.string.btn_coba_lagi))
+                                        Box(
+                                            modifier = Modifier
+                                                .size(64.dp)
+                                                .clip(CircleShape)
+                                                .background(
+                                                    if (isDark) MaterialTheme.colorScheme.primaryContainer
+                                                    else BlueBadgeSoft
+                                                ),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Icon(
+                                                imageVector = if (isSearchingOrFiltering) Icons.Default.Search else Icons.AutoMirrored.Filled.MenuBook,
+                                                contentDescription = null,
+                                                tint = if (isDark) SkyBlueAccent else RoyalBlue,
+                                                modifier = Modifier.size(32.dp)
+                                            )
+                                        }
+                                        Text(
+                                            text = if (isSearchingOrFiltering) stringResource(R.string.bacaan_tidak_ditemukan) else stringResource(R.string.bacaan_kosong_judul),
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.Bold,
+                                            color = if (isDark) MaterialTheme.colorScheme.onSurface else NavyBrand
+                                        )
+                                        Text(
+                                            text = if (isSearchingOrFiltering) stringResource(R.string.bacaan_tidak_ditemukan_desc) else stringResource(R.string.bacaan_kosong_desc),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            textAlign = TextAlign.Center
+                                        )
                                     }
                                 }
                             }
                         }
-                    }
-                    is BacaanUiState.Success -> {
-                        LazyColumn(
-                            modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(bottom = 88.dp),
-                            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
-                        ) {
-                            items(state.listBacaan, key = { it.id }) { bacaan ->
-                                val hasPdf = attachedPdfIds.contains(bacaan.id)
-                                BacaanItemCard(
-                                    bacaan = bacaan,
-                                    hasPdf = hasPdf,
-                                    onEditClick = { viewModel.openEditDialog(bacaan) },
-                                    onDeleteClick = { viewModel.openDeleteDialog(bacaan) },
-                                    onAttachPdfClick = {
-                                        pendingPdfBacaan = bacaan
-                                        pdfPickerLauncher.launch(arrayOf("application/pdf"))
-                                    },
-                                    onOpenPdfClick = { onOpenPdf(bacaan) },
-                                    onRemovePdfClick = { bacaanForPdfDelete = bacaan },
-                                    modifier = Modifier.animateItem()
-                                )
+                        is BacaanUiState.Error -> {
+                            Box(
+                                modifier = Modifier.fillMaxSize(),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Card(
+                                    colors = CardDefaults.cardColors(
+                                        containerColor = MaterialTheme.colorScheme.errorContainer
+                                    ),
+                                    shape = RoundedCornerShape(20.dp),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Column(
+                                        modifier = Modifier.padding(dimensionResource(R.dimen.padding_medium)),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
+                                    ) {
+                                        Text(
+                                            text = state.message,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.onErrorContainer,
+                                            textAlign = TextAlign.Center
+                                        )
+                                        Button(
+                                            onClick = { viewModel.loadBacaan() },
+                                            shape = RoundedCornerShape(50),
+                                            colors = ButtonDefaults.buttonColors(
+                                                containerColor = MaterialTheme.colorScheme.error
+                                            )
+                                        ) {
+                                            Text(stringResource(R.string.btn_coba_lagi))
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        is BacaanUiState.Success -> {
+                            LazyColumn(
+                                modifier = Modifier.fillMaxSize(),
+                                contentPadding = PaddingValues(bottom = 88.dp),
+                                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
+                            ) {
+                                items(state.listBacaan, key = { it.id }) { bacaan ->
+                                    val hasPdf = attachedPdfIds.contains(bacaan.id)
+                                    BacaanItemCard(
+                                        bacaan = bacaan,
+                                        hasPdf = hasPdf,
+                                        onEditClick = { viewModel.openEditDialog(bacaan) },
+                                        onDeleteClick = { viewModel.openDeleteDialog(bacaan) },
+                                        onAttachPdfClick = {
+                                            pendingPdfBacaan = bacaan
+                                            pdfPickerLauncher.launch(arrayOf("application/pdf"))
+                                        },
+                                        onOpenPdfClick = { onOpenPdf(bacaan) },
+                                        onRemovePdfClick = { bacaanForPdfDelete = bacaan },
+                                        modifier = Modifier.animateItem()
+                                    )
+                                }
                             }
                         }
                     }
@@ -508,6 +447,7 @@ fun BacaanListScreen(
     if (isDeleteDialogOpen && bacaanToDelete != null) {
         AlertDialog(
             onDismissRequest = { viewModel.closeDeleteDialog() },
+            shape = RoundedCornerShape(24.dp),
             containerColor = MaterialTheme.colorScheme.surface,
             title = {
                 Text(
@@ -526,6 +466,7 @@ fun BacaanListScreen(
             confirmButton = {
                 Button(
                     onClick = { viewModel.confirmDelete() },
+                    shape = RoundedCornerShape(50),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.error
                     )
@@ -546,6 +487,7 @@ fun BacaanListScreen(
         val targetPdf = bacaanForPdfDelete!!
         AlertDialog(
             onDismissRequest = { bacaanForPdfDelete = null },
+            shape = RoundedCornerShape(24.dp),
             containerColor = MaterialTheme.colorScheme.surface,
             title = {
                 Text(
@@ -564,6 +506,7 @@ fun BacaanListScreen(
                         viewModel.removePdf(targetPdf)
                         bacaanForPdfDelete = null
                     },
+                    shape = RoundedCornerShape(50),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.error
                     )
@@ -591,9 +534,15 @@ private fun BacaanItemCard(
     onRemovePdfClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val isDark = isSystemInDarkTheme()
+    val badgeBg = if (isDark) MaterialTheme.colorScheme.primaryContainer else BlueBadgeSoft
+    val badgeFg = if (isDark) MaterialTheme.colorScheme.onPrimaryContainer else RoyalBlue
+    val titleColor = if (isDark) MaterialTheme.colorScheme.onSurface else NavyBrand
+    val accentBlue = if (isDark) SkyBlueAccent else RoyalBlue
+
     Card(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(dimensionResource(R.dimen.card_corner_radius)),
+        shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface
         ),
@@ -616,15 +565,15 @@ private fun BacaanItemCard(
             ) {
                 // Badge Kategori
                 Surface(
-                    shape = RoundedCornerShape(dimensionResource(R.dimen.button_corner_radius)),
-                    color = MaterialTheme.colorScheme.primaryContainer
+                    shape = RoundedCornerShape(50),
+                    color = badgeBg
                 ) {
                     Text(
                         text = bacaan.namaKategori.ifBlank { stringResource(R.string.bacaan_kategori_label) },
                         style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                        fontWeight = FontWeight.Bold,
+                        color = badgeFg,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -638,7 +587,7 @@ private fun BacaanItemCard(
                 }
 
                 Surface(
-                    shape = RoundedCornerShape(dimensionResource(R.dimen.button_corner_radius)),
+                    shape = RoundedCornerShape(50),
                     color = statusBg
                 ) {
                     Text(
@@ -646,7 +595,7 @@ private fun BacaanItemCard(
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
                         color = statusFg,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
                     )
                 }
             }
@@ -658,7 +607,7 @@ private fun BacaanItemCard(
                 text = bacaan.judul,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface
+                color = titleColor
             )
 
             // Penulis / Sumber
@@ -694,9 +643,10 @@ private fun BacaanItemCard(
                 progress = { animatedProgress },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(6.dp),
-                color = MaterialTheme.colorScheme.primary,
-                trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                    .height(6.dp)
+                    .clip(RoundedCornerShape(50)),
+                color = accentBlue,
+                trackColor = if (isDark) MaterialTheme.colorScheme.surfaceVariant else BlueBadgeSoft,
                 drawStopIndicator = {}
             )
 
@@ -723,7 +673,7 @@ private fun BacaanItemCard(
                         text = "${(progressPercent * 100).toInt()}%",
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
+                        color = accentBlue
                     )
                 }
 
@@ -760,8 +710,12 @@ private fun BacaanItemCard(
                 ) {
                     Button(
                         onClick = onOpenPdfClick,
-                        shape = RoundedCornerShape(dimensionResource(R.dimen.button_corner_radius)),
-                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
+                        shape = RoundedCornerShape(50),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = if (isDark) MaterialTheme.colorScheme.primary else RoyalBlue,
+                            contentColor = Color.White
+                        ),
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Default.PictureAsPdf,
@@ -782,7 +736,7 @@ private fun BacaanItemCard(
                         Icon(
                             imageVector = Icons.Default.AttachFile,
                             contentDescription = stringResource(R.string.pdf_btn_ganti),
-                            tint = MaterialTheme.colorScheme.primary
+                            tint = accentBlue
                         )
                     }
 
@@ -797,8 +751,11 @@ private fun BacaanItemCard(
             } else {
                 OutlinedButton(
                     onClick = onAttachPdfClick,
-                    shape = RoundedCornerShape(dimensionResource(R.dimen.button_corner_radius)),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)),
+                    shape = RoundedCornerShape(50),
+                    border = BorderStroke(1.dp, accentBlue.copy(alpha = 0.55f)),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        contentColor = accentBlue
+                    ),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Icon(
@@ -810,7 +767,7 @@ private fun BacaanItemCard(
                     Text(
                         text = stringResource(R.string.pdf_btn_lampirkan),
                         style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Medium
+                        fontWeight = FontWeight.SemiBold
                     )
                 }
             }
@@ -892,6 +849,7 @@ private fun AddEditBacaanDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        shape = RoundedCornerShape(24.dp),
         containerColor = MaterialTheme.colorScheme.surface,
         title = {
             Text(
@@ -1175,6 +1133,7 @@ private fun AddEditBacaanDialog(
         confirmButton = {
             Button(
                 enabled = !isInspectingPdf,
+                shape = RoundedCornerShape(50),
                 onClick = {
                     onSave(
                         selectedKategoriId,
@@ -1204,6 +1163,7 @@ private fun AddEditBacaanDialog(
                     quickKategoriName = ""
                 }
             },
+            shape = RoundedCornerShape(24.dp),
             containerColor = MaterialTheme.colorScheme.surface,
             title = {
                 Text(
@@ -1225,6 +1185,7 @@ private fun AddEditBacaanDialog(
             confirmButton = {
                 Button(
                     enabled = !isCreatingKategori && quickKategoriName.trim().isNotBlank(),
+                    shape = RoundedCornerShape(50),
                     onClick = {
                         onCreateQuickKategori(quickKategoriName) { newId ->
                             selectedKategoriId = newId

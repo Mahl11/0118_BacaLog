@@ -11,6 +11,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,6 +21,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -27,7 +29,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.BookmarkAdd
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
@@ -35,13 +36,13 @@ import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.ZoomOutMap
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -50,8 +51,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -65,6 +64,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -78,11 +78,15 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.bacalog.R
 import com.example.bacalog.data.local.LocalPdfHelper
+import com.example.bacalog.ui.components.BacaLogModuleTopBar
+import com.example.bacalog.ui.components.BacaLogStatusBarStyle
+import com.example.bacalog.ui.components.BacaLogTopBarIconAction
+import com.example.bacalog.ui.theme.BlueBadgeSoft
+import com.example.bacalog.ui.theme.RoyalBlue
 import com.example.bacalog.viewmodel.PdfViewerViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PdfViewerScreen(
     bacaanId: Int,
@@ -224,59 +228,51 @@ fun PdfViewerScreen(
         }
     }
 
+    val isDark = isSystemInDarkTheme()
+    BacaLogStatusBarStyle(darkIcons = !isDark)
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
         topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = judulBacaan,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        fontWeight = FontWeight.Bold
-                    )
-                },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.btn_kembali)
-                        )
-                    }
-                },
-                actions = {
-                    if (scale > 1.05f) {
-                        IconButton(
-                            onClick = {
-                                scale = 1f
-                                offsetX = 0f
-                                offsetY = 0f
-                            }
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.ZoomOutMap,
+            Surface(
+                color = MaterialTheme.colorScheme.surface,
+                shadowElevation = 3.dp
+            ) {
+                BacaLogModuleTopBar(
+                    title = judulBacaan,
+                    onNavigateBack = onNavigateBack,
+                    actions = {
+                        if (scale > 1.05f) {
+                            BacaLogTopBarIconAction(
+                                icon = Icons.Default.ZoomOutMap,
                                 contentDescription = stringResource(R.string.pdf_viewer_reset_zoom),
-                                tint = MaterialTheme.colorScheme.primary
+                                onClick = {
+                                    scale = 1f
+                                    offsetX = 0f
+                                    offsetY = 0f
+                                }
                             )
                         }
                     }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    titleContentColor = MaterialTheme.colorScheme.primary
                 )
-            )
+            }
         },
         bottomBar = {
             if (pageCount > 0 && viewerError == null) {
+                val navBtnColors = IconButtonDefaults.filledTonalIconButtonColors(
+                    containerColor = if (isDark) MaterialTheme.colorScheme.primaryContainer else BlueBadgeSoft,
+                    contentColor = if (isDark) MaterialTheme.colorScheme.onPrimaryContainer else RoyalBlue
+                )
                 Surface(
                     color = MaterialTheme.colorScheme.surface,
+                    shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
                     tonalElevation = 3.dp,
-                    shadowElevation = 6.dp
+                    shadowElevation = 8.dp
                 ) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .navigationBarsPadding()
                             .padding(
                                 horizontal = dimensionResource(R.dimen.padding_medium),
                                 vertical = dimensionResource(R.dimen.padding_small)
@@ -291,6 +287,7 @@ fun PdfViewerScreen(
                             FilledTonalIconButton(
                                 onClick = { if (currentPageIndex > 0) currentPageIndex-- },
                                 enabled = currentPageIndex > 0 && !isRendering,
+                                colors = navBtnColors,
                                 modifier = Modifier.size(36.dp)
                             ) {
                                 Icon(
@@ -314,6 +311,7 @@ fun PdfViewerScreen(
                             FilledTonalIconButton(
                                 onClick = { if (currentPageIndex < pageCount - 1) currentPageIndex++ },
                                 enabled = currentPageIndex < pageCount - 1 && !isRendering,
+                                colors = navBtnColors,
                                 modifier = Modifier.size(36.dp)
                             ) {
                                 Icon(
@@ -329,8 +327,12 @@ fun PdfViewerScreen(
                                 viewModel.clearError()
                                 isProgresDialogOpen = true
                             },
-                            shape = RoundedCornerShape(dimensionResource(R.dimen.button_corner_radius)),
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                            shape = RoundedCornerShape(50),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = if (isDark) MaterialTheme.colorScheme.primary else RoyalBlue,
+                                contentColor = Color.White
+                            ),
+                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
                             modifier = Modifier.weight(1f)
                         ) {
                             Icon(
@@ -371,7 +373,7 @@ fun PdfViewerScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(dimensionResource(R.dimen.padding_large)),
-                        shape = RoundedCornerShape(dimensionResource(R.dimen.card_corner_radius)),
+                        shape = RoundedCornerShape(20.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                     ) {
@@ -396,7 +398,7 @@ fun PdfViewerScreen(
                             )
                             Button(
                                 onClick = onNavigateBack,
-                                shape = RoundedCornerShape(dimensionResource(R.dimen.button_corner_radius))
+                                shape = RoundedCornerShape(50)
                             ) {
                                 Text(text = stringResource(R.string.btn_kembali))
                             }
@@ -459,6 +461,7 @@ fun PdfViewerScreen(
         val activePageNumber = currentPageIndex + 1
         AlertDialog(
             onDismissRequest = { if (!isSavingProgres) isProgresDialogOpen = false },
+            shape = RoundedCornerShape(24.dp),
             containerColor = MaterialTheme.colorScheme.surface,
             title = {
                 Text(
@@ -507,6 +510,7 @@ fun PdfViewerScreen(
             confirmButton = {
                 Button(
                     enabled = !isSavingProgres,
+                    shape = RoundedCornerShape(50),
                     onClick = {
                         viewModel.saveQuickProgres(
                             bacaanId = bacaanId,
