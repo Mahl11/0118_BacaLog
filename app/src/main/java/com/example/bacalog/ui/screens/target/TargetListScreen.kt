@@ -1,8 +1,10 @@
 package com.example.bacalog.ui.screens.target
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,19 +21,18 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.MenuBook
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.PendingActions
 import androidx.compose.material.icons.filled.Search
@@ -45,10 +46,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -61,8 +58,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -72,7 +67,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -83,17 +80,25 @@ import androidx.compose.ui.unit.dp
 import com.example.bacalog.R
 import com.example.bacalog.data.model.BacaanDto
 import com.example.bacalog.data.model.TargetDto
+import com.example.bacalog.ui.components.BacaLogDatePickerField
+import com.example.bacalog.ui.components.BacaLogFilterChip
+import com.example.bacalog.ui.components.BacaLogGradientFab
+import com.example.bacalog.ui.components.BacaLogModuleTopBar
+import com.example.bacalog.ui.components.BacaLogSearchPillField
+import com.example.bacalog.ui.components.BacaLogSubScreenBackdrop
+import com.example.bacalog.ui.components.BacaLogTopBarIconAction
+import com.example.bacalog.ui.navigation.Screen
+import com.example.bacalog.ui.theme.BlueBadgeSoft
+import com.example.bacalog.ui.theme.NavyBrand
+import com.example.bacalog.ui.theme.RoyalBlue
+import com.example.bacalog.ui.theme.SkyBlueAccent
 import com.example.bacalog.ui.theme.SuccessGreen
 import com.example.bacalog.ui.theme.WarningAmber
-import androidx.compose.material.icons.filled.Description
-import com.example.bacalog.ui.components.BacaLogDatePickerField
-import com.example.bacalog.ui.navigation.Screen
 import com.example.bacalog.util.IntValidationResult
 import com.example.bacalog.util.ValidationUtils
 import com.example.bacalog.viewmodel.TargetUiState
 import com.example.bacalog.viewmodel.TargetViewModel
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TargetListScreen(
     viewModel: TargetViewModel,
@@ -121,252 +126,206 @@ fun TargetListScreen(
         }
     }
 
-    Scaffold(
-        modifier = modifier.fillMaxSize(),
-        topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = stringResource(R.string.menu_target_judul),
-                        fontWeight = FontWeight.Bold
-                    )
-                },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.btn_kembali)
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    titleContentColor = MaterialTheme.colorScheme.primary
-                ),
-                actions = {
-                    IconButton(onClick = { onNavigate(Screen.Laporan.route) }) {
-                        Icon(
-                            imageVector = Icons.Default.Description,
+    val isDark = isSystemInDarkTheme()
+
+    BacaLogSubScreenBackdrop(
+        backgroundResId = R.drawable.bg_target_piala,
+        modifier = modifier
+    ) {
+        Scaffold(
+            modifier = Modifier.fillMaxSize(),
+            containerColor = Color.Transparent,
+            topBar = {
+                BacaLogModuleTopBar(
+                    title = stringResource(R.string.menu_target_judul),
+                    onNavigateBack = onNavigateBack,
+                    actions = {
+                        BacaLogTopBarIconAction(
+                            icon = Icons.Default.Description,
                             contentDescription = stringResource(R.string.menu_laporan_judul),
-                            tint = MaterialTheme.colorScheme.primary
+                            onClick = { onNavigate(Screen.Laporan.route) }
                         )
                     }
-                }
-            )
-        },
-        floatingActionButton = {
-            FloatingActionButton(
-                onClick = { viewModel.openAddDialog() },
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
-                shape = RoundedCornerShape(dimensionResource(R.dimen.card_corner_radius))
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Add,
+                )
+            },
+            floatingActionButton = {
+                BacaLogGradientFab(
+                    onClick = { viewModel.openAddDialog() },
                     contentDescription = stringResource(R.string.fab_tambah_target)
                 )
-            }
-        },
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-        containerColor = MaterialTheme.colorScheme.background
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-        ) {
-            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
-
-            // 1. Kotak Pencarian Target
-            OutlinedTextField(
-                value = searchQuery,
-                onValueChange = { viewModel.onSearchQueryChanged(it) },
+            },
+            snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
+        ) { innerPadding ->
+            Column(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = dimensionResource(R.dimen.padding_medium)),
-                placeholder = { Text(text = stringResource(R.string.target_search_placeholder)) },
-                leadingIcon = {
-                    Icon(
-                        imageVector = Icons.Default.Search,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                },
-                trailingIcon = {
-                    if (searchQuery.isNotBlank()) {
-                        IconButton(onClick = { viewModel.onSearchQueryChanged("") }) {
-                            Icon(
-                                imageVector = Icons.Default.Clear,
-                                contentDescription = stringResource(R.string.desc_clear_search)
+                    .fillMaxSize()
+                    .padding(innerPadding)
+            ) {
+                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
+
+                // 1. Kotak Pencarian Target
+                BacaLogSearchPillField(
+                    value = searchQuery,
+                    onValueChange = { viewModel.onSearchQueryChanged(it) },
+                    placeholder = stringResource(R.string.target_search_placeholder),
+                    modifier = Modifier.padding(horizontal = dimensionResource(R.dimen.padding_medium))
+                )
+
+                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
+
+                // 2. Baris Filter Status Target (LazyRow Anti Terpotong)
+                val filters = listOf(
+                    stringResource(R.string.target_status_semua),
+                    stringResource(R.string.target_status_berjalan),
+                    stringResource(R.string.target_status_tercapai),
+                    stringResource(R.string.target_status_tertunda)
+                )
+                LazyRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentPadding = PaddingValues(horizontal = dimensionResource(R.dimen.padding_medium)),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(filters) { statusName ->
+                        val isSelected = selectedFilter.equals(statusName, ignoreCase = true)
+                        BacaLogFilterChip(
+                            selected = isSelected,
+                            onClick = { viewModel.onFilterStatusChanged(statusName) },
+                            label = statusName,
+                            leadingIcon = if (isSelected) Icons.Default.Check else null
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
+
+                // 3. Konten Daftar Target Berdasarkan State
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                        .padding(horizontal = dimensionResource(R.dimen.padding_medium))
+                ) {
+                    when (val state = uiState) {
+                        is TargetUiState.Loading -> {
+                            CircularProgressIndicator(
+                                modifier = Modifier.align(Alignment.Center),
+                                color = MaterialTheme.colorScheme.primary
                             )
                         }
-                    }
-                },
-                shape = RoundedCornerShape(dimensionResource(R.dimen.input_corner_radius)),
-                singleLine = true
-            )
 
-            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
-
-            // 2. Baris Filter Status Target (LazyRow Anti Terpotong)
-            val filters = listOf(
-                stringResource(R.string.target_status_semua),
-                stringResource(R.string.target_status_berjalan),
-                stringResource(R.string.target_status_tercapai),
-                stringResource(R.string.target_status_tertunda)
-            )
-            LazyRow(
-                modifier = Modifier.fillMaxWidth(),
-                contentPadding = PaddingValues(horizontal = dimensionResource(R.dimen.padding_medium)),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                items(filters) { statusName ->
-                    val isSelected = selectedFilter.equals(statusName, ignoreCase = true)
-                    FilterChip(
-                        selected = isSelected,
-                        onClick = { viewModel.onFilterStatusChanged(statusName) },
-                        label = { Text(text = statusName) },
-                        leadingIcon = if (isSelected) {
-                            {
-                                Icon(
-                                    imageVector = Icons.Default.Check,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                            }
-                        } else null,
-                        colors = FilterChipDefaults.filterChipColors(
-                            containerColor = MaterialTheme.colorScheme.surface,
-                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                            selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer
-                        ),
-                        border = FilterChipDefaults.filterChipBorder(
-                            enabled = true,
-                            selected = isSelected,
-                            borderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.45f),
-                            selectedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
-                        )
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
-
-            // 3. Konten Daftar Target Berdasarkan State
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-                    .padding(horizontal = dimensionResource(R.dimen.padding_medium))
-            ) {
-                when (val state = uiState) {
-                    is TargetUiState.Loading -> {
-                        CircularProgressIndicator(
-                            modifier = Modifier.align(Alignment.Center),
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    }
-
-                    is TargetUiState.Empty -> {
-                        Card(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .align(Alignment.Center)
-                                .padding(dimensionResource(R.dimen.padding_large)),
-                            shape = RoundedCornerShape(dimensionResource(R.dimen.card_corner_radius)),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-                        ) {
-                            Column(
+                        is TargetUiState.Empty -> {
+                            val isSearchingOrFiltering = searchQuery.isNotBlank() ||
+                                selectedFilter != stringResource(R.string.target_status_semua)
+                            Card(
                                 modifier = Modifier
                                     .fillMaxWidth()
+                                    .align(Alignment.Center)
                                     .padding(dimensionResource(R.dimen.padding_large)),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.SportsScore,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(56.dp),
-                                    tint = MaterialTheme.colorScheme.primary
-                                )
-                                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
-                                val isSearchingOrFiltering = searchQuery.isNotBlank() || selectedFilter != stringResource(R.string.target_status_semua)
-                                Text(
-                                    text = if (isSearchingOrFiltering)
-                                        stringResource(R.string.target_tidak_ditemukan)
-                                    else
-                                        stringResource(R.string.target_kosong_judul),
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_extra_small)))
-                                Text(
-                                    text = if (isSearchingOrFiltering)
-                                        stringResource(R.string.target_tidak_ditemukan_desc)
-                                    else
-                                        stringResource(R.string.target_kosong_desc),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    textAlign = TextAlign.Center
-                                )
-                            }
-                        }
-                    }
-
-                    is TargetUiState.Error -> {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(dimensionResource(R.dimen.padding_medium)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Card(
-                                colors = CardDefaults.cardColors(
-                                    containerColor = MaterialTheme.colorScheme.errorContainer
-                                ),
-                                shape = RoundedCornerShape(dimensionResource(R.dimen.card_corner_radius)),
-                                modifier = Modifier.fillMaxWidth()
+                                shape = RoundedCornerShape(20.dp),
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
                             ) {
                                 Column(
-                                    modifier = Modifier.padding(dimensionResource(R.dimen.padding_large)),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(dimensionResource(R.dimen.padding_large)),
                                     horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
+                                    verticalArrangement = Arrangement.Center
                                 ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(64.dp)
+                                            .clip(CircleShape)
+                                            .background(
+                                                if (isDark) MaterialTheme.colorScheme.primaryContainer
+                                                else BlueBadgeSoft
+                                            ),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            imageVector = if (isSearchingOrFiltering) Icons.Default.Search else Icons.Default.SportsScore,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(32.dp),
+                                            tint = if (isDark) SkyBlueAccent else RoyalBlue
+                                        )
+                                    }
+                                    Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
                                     Text(
-                                        text = state.message,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onErrorContainer,
+                                        text = if (isSearchingOrFiltering)
+                                            stringResource(R.string.target_tidak_ditemukan)
+                                        else
+                                            stringResource(R.string.target_kosong_judul),
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        color = if (isDark) MaterialTheme.colorScheme.onSurface else NavyBrand
+                                    )
+                                    Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_extra_small)))
+                                    Text(
+                                        text = if (isSearchingOrFiltering)
+                                            stringResource(R.string.target_tidak_ditemukan_desc)
+                                        else
+                                            stringResource(R.string.target_kosong_desc),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         textAlign = TextAlign.Center
                                     )
-                                    Button(
-                                        onClick = { viewModel.loadTarget() },
-                                        shape = RoundedCornerShape(dimensionResource(R.dimen.button_corner_radius)),
-                                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+                                }
+                            }
+                        }
+
+                        is TargetUiState.Error -> {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(dimensionResource(R.dimen.padding_medium)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Card(
+                                    colors = CardDefaults.cardColors(
+                                        containerColor = MaterialTheme.colorScheme.errorContainer
+                                    ),
+                                    shape = RoundedCornerShape(20.dp),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Column(
+                                        modifier = Modifier.padding(dimensionResource(R.dimen.padding_large)),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
                                     ) {
-                                        Text(text = stringResource(R.string.btn_coba_lagi))
+                                        Text(
+                                            text = state.message,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.onErrorContainer,
+                                            textAlign = TextAlign.Center
+                                        )
+                                        Button(
+                                            onClick = { viewModel.loadTarget() },
+                                            shape = RoundedCornerShape(50),
+                                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+                                        ) {
+                                            Text(text = stringResource(R.string.btn_coba_lagi))
+                                        }
                                     }
                                 }
                             }
                         }
-                    }
 
-                    is TargetUiState.Success -> {
-                        LazyColumn(
-                            modifier = Modifier.fillMaxSize(),
-                            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small)),
-                            contentPadding = PaddingValues(bottom = 88.dp)
-                        ) {
-                            items(state.listTarget, key = { it.id }) { target ->
-                                TargetItemCard(
-                                    target = target,
-                                    onEdit = { viewModel.openEditDialog(target) },
-                                    onDelete = { viewModel.openDeleteDialog(target) },
-                                    onToggleStatus = { viewModel.toggleStatus(target) },
-                                    modifier = Modifier.animateItem()
-                                )
+                        is TargetUiState.Success -> {
+                            LazyColumn(
+                                modifier = Modifier.fillMaxSize(),
+                                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small)),
+                                contentPadding = PaddingValues(bottom = 88.dp)
+                            ) {
+                                items(state.listTarget, key = { it.id }) { target ->
+                                    TargetItemCard(
+                                        target = target,
+                                        onEdit = { viewModel.openEditDialog(target) },
+                                        onDelete = { viewModel.openDeleteDialog(target) },
+                                        onToggleStatus = { viewModel.toggleStatus(target) },
+                                        modifier = Modifier.animateItem()
+                                    )
+                                }
                             }
                         }
                     }
@@ -393,6 +352,7 @@ fun TargetListScreen(
     if (isDeleteDialogOpen && targetToDelete != null) {
         AlertDialog(
             onDismissRequest = { viewModel.dismissDeleteDialog() },
+            shape = RoundedCornerShape(24.dp),
             containerColor = MaterialTheme.colorScheme.surface,
             title = {
                 Text(
@@ -411,6 +371,7 @@ fun TargetListScreen(
             confirmButton = {
                 Button(
                     onClick = { viewModel.confirmDeleteTarget() },
+                    shape = RoundedCornerShape(50),
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                 ) {
                     Text(text = stringResource(R.string.btn_hapus))
@@ -443,9 +404,15 @@ fun TargetItemCard(
     val capaian = target.capaianTertinggi ?: 0
     val progressRatio = ValidationUtils.calculateProgressRatio(capaian, target.targetHalaman)
 
+    val isDark = isSystemInDarkTheme()
+    val badgeBg = if (isDark) MaterialTheme.colorScheme.primaryContainer else BlueBadgeSoft
+    val badgeFg = if (isDark) MaterialTheme.colorScheme.onPrimaryContainer else RoyalBlue
+    val titleColor = if (isDark) MaterialTheme.colorScheme.onSurface else NavyBrand
+    val accentBlue = if (isDark) SkyBlueAccent else RoyalBlue
+
     Card(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(dimensionResource(R.dimen.card_corner_radius)),
+        shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
@@ -462,27 +429,27 @@ fun TargetItemCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Surface(
-                    shape = RoundedCornerShape(dimensionResource(R.dimen.padding_small)),
-                    color = MaterialTheme.colorScheme.primaryContainer
+                    shape = RoundedCornerShape(50),
+                    color = badgeBg
                 ) {
                     Text(
                         text = target.namaKategori ?: "Kategori Belajar",
                         style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                        fontWeight = FontWeight.Bold,
+                        color = badgeFg,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
 
                 Surface(
-                    shape = RoundedCornerShape(dimensionResource(R.dimen.padding_small)),
+                    shape = RoundedCornerShape(50),
                     color = statusBadgeColor.copy(alpha = 0.15f)
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                     ) {
                         Icon(
                             imageVector = if (isTercapai) Icons.Default.CheckCircle else Icons.Default.PendingActions,
@@ -508,7 +475,7 @@ fun TargetItemCard(
                 text = target.judulBacaan ?: "Bahan Bacaan",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = titleColor,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
@@ -529,7 +496,7 @@ fun TargetItemCard(
                     text = "${(progressRatio * 100).toInt()}%",
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.Bold,
-                    color = if (isTercapai) SuccessGreen else MaterialTheme.colorScheme.primary
+                    color = if (isTercapai) SuccessGreen else accentBlue
                 )
             }
 
@@ -544,9 +511,10 @@ fun TargetItemCard(
                 progress = { animatedTargetProgress },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(6.dp),
-                color = if (isTercapai) SuccessGreen else MaterialTheme.colorScheme.primary,
-                trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                    .height(6.dp)
+                    .clip(RoundedCornerShape(50)),
+                color = if (isTercapai) SuccessGreen else accentBlue,
+                trackColor = if (isDark) MaterialTheme.colorScheme.surfaceVariant else BlueBadgeSoft,
                 drawStopIndicator = {}
             )
 
@@ -653,6 +621,7 @@ fun TargetFormDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        shape = RoundedCornerShape(24.dp),
         containerColor = MaterialTheme.colorScheme.surface,
         title = {
             Text(
@@ -850,6 +819,7 @@ fun TargetFormDialog(
                     localValidationError = null
                     onSave(selectedBacaanId, hal, deadlineText.trim(), selectedStatus)
                 },
+                shape = RoundedCornerShape(50),
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
             ) {
                 Text(text = stringResource(R.string.btn_simpan))

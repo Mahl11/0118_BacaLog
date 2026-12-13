@@ -4,6 +4,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,15 +20,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.CalendarToday
-import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Edit
@@ -41,11 +41,9 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -53,8 +51,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -64,7 +60,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -77,13 +75,22 @@ import com.example.bacalog.data.model.BacaanDto
 import com.example.bacalog.data.model.ProgresDto
 import com.example.bacalog.ui.components.BacaLogBottomBar
 import com.example.bacalog.ui.components.BacaLogDatePickerField
+import com.example.bacalog.ui.components.BacaLogGradientFab
+import com.example.bacalog.ui.components.BacaLogModuleTopBar
+import com.example.bacalog.ui.components.BacaLogSearchPillField
+import com.example.bacalog.ui.components.BacaLogSubScreenBackdrop
+import com.example.bacalog.ui.components.BacaLogTopBarIconAction
 import com.example.bacalog.ui.navigation.Screen
+import com.example.bacalog.ui.theme.BlueBadgeSoft
+import com.example.bacalog.ui.theme.IceInputFill
+import com.example.bacalog.ui.theme.NavyBrand
+import com.example.bacalog.ui.theme.RoyalBlue
+import com.example.bacalog.ui.theme.SkyBlueAccent
 import com.example.bacalog.ui.theme.SuccessGreen
 import com.example.bacalog.ui.theme.WarningAmber
 import com.example.bacalog.viewmodel.ProgresUiState
 import com.example.bacalog.viewmodel.ProgresViewModel
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProgresListScreen(
     viewModel: ProgresViewModel,
@@ -114,220 +121,196 @@ fun ProgresListScreen(
         viewModel.loadProgres()
     }
 
-    Scaffold(
-        modifier = modifier.fillMaxSize(),
-        topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = stringResource(R.string.menu_progres_judul),
-                        fontWeight = FontWeight.Bold
-                    )
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    titleContentColor = MaterialTheme.colorScheme.primary
-                ),
-                actions = {
-                    IconButton(onClick = { onNavigate(Screen.Laporan.route) }) {
-                        Icon(
-                            imageVector = Icons.Default.Description,
+    val isDark = isSystemInDarkTheme()
+
+    BacaLogSubScreenBackdrop(
+        backgroundResId = R.drawable.bg_analitik_biru,
+        modifier = modifier
+    ) {
+        Scaffold(
+            modifier = Modifier.fillMaxSize(),
+            containerColor = Color.Transparent,
+            topBar = {
+                BacaLogModuleTopBar(
+                    title = stringResource(R.string.menu_progres_judul),
+                    actions = {
+                        BacaLogTopBarIconAction(
+                            icon = Icons.Default.Description,
                             contentDescription = stringResource(R.string.menu_laporan_judul),
-                            tint = MaterialTheme.colorScheme.primary
+                            onClick = { onNavigate(Screen.Laporan.route) }
                         )
                     }
-                }
-            )
-        },
-        bottomBar = {
-            BacaLogBottomBar(
-                currentRoute = Screen.Progres.route,
-                onNavigate = onNavigate
-            )
-        },
-        floatingActionButton = {
-            FloatingActionButton(
-                onClick = { viewModel.openAddDialog() },
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
-                shape = RoundedCornerShape(dimensionResource(R.dimen.card_corner_radius))
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Add,
+                )
+            },
+            bottomBar = {
+                BacaLogBottomBar(
+                    currentRoute = Screen.Progres.route,
+                    onNavigate = onNavigate
+                )
+            },
+            floatingActionButton = {
+                BacaLogGradientFab(
+                    onClick = { viewModel.openAddDialog() },
                     contentDescription = stringResource(R.string.fab_tambah_progres)
                 )
+            },
+            snackbarHost = {
+                SnackbarHost(hostState = snackbarHostState)
             }
-        },
-        snackbarHost = {
-            SnackbarHost(hostState = snackbarHostState)
-        },
-        containerColor = MaterialTheme.colorScheme.background
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-        ) {
-            // Kolom Pencarian Progres
-            OutlinedTextField(
-                value = searchQuery,
-                onValueChange = { viewModel.onSearchQueryChanged(it) },
+        ) { innerPadding ->
+            Column(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(
-                        horizontal = dimensionResource(R.dimen.padding_medium),
-                        vertical = dimensionResource(R.dimen.padding_small)
-                    ),
-                placeholder = {
-                    Text(
-                        text = stringResource(R.string.progres_search_placeholder),
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                },
-                leadingIcon = {
-                    Icon(
-                        imageVector = Icons.Default.Search,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                },
-                trailingIcon = {
-                    if (searchQuery.isNotBlank()) {
-                        IconButton(onClick = { viewModel.onSearchQueryChanged("") }) {
-                            Icon(
-                                imageVector = Icons.Default.Clear,
-                                contentDescription = stringResource(R.string.desc_clear_search)
+                    .fillMaxSize()
+                    .padding(innerPadding)
+            ) {
+                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
+
+                // Kolom Pencarian Progres
+                BacaLogSearchPillField(
+                    value = searchQuery,
+                    onValueChange = { viewModel.onSearchQueryChanged(it) },
+                    placeholder = stringResource(R.string.progres_search_placeholder),
+                    modifier = Modifier.padding(horizontal = dimensionResource(R.dimen.padding_medium))
+                )
+
+                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
+
+                // Konten Berdasarkan State UI
+                when (val state = uiState) {
+                    is ProgresUiState.Loading -> {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            CircularProgressIndicator(
+                                color = MaterialTheme.colorScheme.primary
                             )
                         }
                     }
-                },
-                singleLine = true,
-                shape = RoundedCornerShape(dimensionResource(R.dimen.input_corner_radius))
-            )
 
-            // Konten Berdasarkan State UI
-            when (val state = uiState) {
-                is ProgresUiState.Loading -> {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        CircularProgressIndicator(
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                }
-
-                is ProgresUiState.Empty -> {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(dimensionResource(R.dimen.padding_large)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Card(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(dimensionResource(R.dimen.card_corner_radius)),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                    is ProgresUiState.Empty -> {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(dimensionResource(R.dimen.padding_large)),
+                            contentAlignment = Alignment.Center
                         ) {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(dimensionResource(R.dimen.padding_large)),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
+                            Card(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(20.dp),
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
                             ) {
-                                Icon(
-                                    imageVector = if (searchQuery.isBlank()) Icons.AutoMirrored.Filled.MenuBook else Icons.Default.Search,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(56.dp),
-                                    tint = MaterialTheme.colorScheme.primary
-                                )
-                                Text(
-                                    text = if (searchQuery.isBlank()) {
-                                        stringResource(R.string.progres_kosong_judul)
-                                    } else {
-                                        stringResource(R.string.progres_tidak_ditemukan)
-                                    },
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                                Text(
-                                    text = if (searchQuery.isBlank()) {
-                                        stringResource(R.string.progres_kosong_desc)
-                                    } else {
-                                        stringResource(R.string.progres_tidak_ditemukan_desc)
-                                    },
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    textAlign = TextAlign.Center
-                                )
-                            }
-                        }
-                    }
-                }
-
-                is ProgresUiState.Error -> {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(dimensionResource(R.dimen.padding_large)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Card(
-                            colors = CardDefaults.cardColors(
-                                containerColor = MaterialTheme.colorScheme.errorContainer
-                            ),
-                            shape = RoundedCornerShape(dimensionResource(R.dimen.card_corner_radius))
-                        ) {
-                            Column(
-                                modifier = Modifier.padding(dimensionResource(R.dimen.padding_large)),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium))
-                            ) {
-                                Text(
-                                    text = state.message,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onErrorContainer,
-                                    textAlign = TextAlign.Center
-                                )
-                                Button(
-                                    onClick = { viewModel.loadProgres() },
-                                    shape = RoundedCornerShape(dimensionResource(R.dimen.button_corner_radius)),
-                                    colors = ButtonDefaults.buttonColors(
-                                        containerColor = MaterialTheme.colorScheme.error
-                                    )
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(dimensionResource(R.dimen.padding_large)),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
                                 ) {
-                                    Text(text = stringResource(R.string.btn_coba_lagi))
+                                    Box(
+                                        modifier = Modifier
+                                            .size(64.dp)
+                                            .clip(CircleShape)
+                                            .background(
+                                                if (isDark) MaterialTheme.colorScheme.primaryContainer
+                                                else BlueBadgeSoft
+                                            ),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            imageVector = if (searchQuery.isBlank()) Icons.AutoMirrored.Filled.MenuBook else Icons.Default.Search,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(32.dp),
+                                            tint = if (isDark) SkyBlueAccent else RoyalBlue
+                                        )
+                                    }
+                                    Text(
+                                        text = if (searchQuery.isBlank()) {
+                                            stringResource(R.string.progres_kosong_judul)
+                                        } else {
+                                            stringResource(R.string.progres_tidak_ditemukan)
+                                        },
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        color = if (isDark) MaterialTheme.colorScheme.onSurface else NavyBrand
+                                    )
+                                    Text(
+                                        text = if (searchQuery.isBlank()) {
+                                            stringResource(R.string.progres_kosong_desc)
+                                        } else {
+                                            stringResource(R.string.progres_tidak_ditemukan_desc)
+                                        },
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        textAlign = TextAlign.Center
+                                    )
                                 }
                             }
                         }
                     }
-                }
 
-                is ProgresUiState.Success -> {
-                    LazyColumn(
-                        modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(
-                            start = dimensionResource(R.dimen.padding_medium),
-                            end = dimensionResource(R.dimen.padding_medium),
-                            top = dimensionResource(R.dimen.padding_small),
-                            bottom = 88.dp
-                        ),
-                        verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium))
-                    ) {
-                        items(
-                            items = state.listProgres,
-                            key = { it.id }
-                        ) { item ->
-                            ProgresItemCard(
-                                progres = item,
-                                onEditClick = { viewModel.openEditDialog(item) },
-                                onDeleteClick = { viewModel.openDeleteDialog(item) },
-                                modifier = Modifier.animateItem()
-                            )
+                    is ProgresUiState.Error -> {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(dimensionResource(R.dimen.padding_large)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Card(
+                                colors = CardDefaults.cardColors(
+                                    containerColor = MaterialTheme.colorScheme.errorContainer
+                                ),
+                                shape = RoundedCornerShape(20.dp)
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(dimensionResource(R.dimen.padding_large)),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium))
+                                ) {
+                                    Text(
+                                        text = state.message,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onErrorContainer,
+                                        textAlign = TextAlign.Center
+                                    )
+                                    Button(
+                                        onClick = { viewModel.loadProgres() },
+                                        shape = RoundedCornerShape(50),
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = MaterialTheme.colorScheme.error
+                                        )
+                                    ) {
+                                        Text(text = stringResource(R.string.btn_coba_lagi))
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    is ProgresUiState.Success -> {
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = PaddingValues(
+                                start = dimensionResource(R.dimen.padding_medium),
+                                end = dimensionResource(R.dimen.padding_medium),
+                                top = dimensionResource(R.dimen.padding_small),
+                                bottom = 88.dp
+                            ),
+                            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
+                        ) {
+                            items(
+                                items = state.listProgres,
+                                key = { it.id }
+                            ) { item ->
+                                ProgresItemCard(
+                                    progres = item,
+                                    onEditClick = { viewModel.openEditDialog(item) },
+                                    onDeleteClick = { viewModel.openDeleteDialog(item) },
+                                    modifier = Modifier.animateItem()
+                                )
+                            }
                         }
                     }
                 }
@@ -354,6 +337,7 @@ fun ProgresListScreen(
         val target = progresToDelete!!
         AlertDialog(
             onDismissRequest = { viewModel.closeDeleteDialog() },
+            shape = RoundedCornerShape(24.dp),
             containerColor = MaterialTheme.colorScheme.surface,
             title = {
                 Text(
@@ -372,6 +356,7 @@ fun ProgresListScreen(
             confirmButton = {
                 Button(
                     onClick = { viewModel.confirmDelete() },
+                    shape = RoundedCornerShape(50),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.error
                     )
@@ -395,9 +380,14 @@ fun ProgresItemCard(
     onDeleteClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val isDark = isSystemInDarkTheme()
+    val badgeBg = if (isDark) MaterialTheme.colorScheme.primaryContainer else BlueBadgeSoft
+    val badgeFg = if (isDark) MaterialTheme.colorScheme.onPrimaryContainer else RoyalBlue
+    val titleColor = if (isDark) MaterialTheme.colorScheme.onSurface else NavyBrand
+
     Card(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(dimensionResource(R.dimen.card_corner_radius)),
+        shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         elevation = CardDefaults.cardElevation(defaultElevation = dimensionResource(R.dimen.card_elevation))
@@ -416,14 +406,14 @@ fun ProgresItemCard(
                 if (progres.namaKategori.isNotBlank()) {
                     Surface(
                         shape = RoundedCornerShape(50),
-                        color = MaterialTheme.colorScheme.primaryContainer
+                        color = badgeBg
                     ) {
                         Text(
                             text = progres.namaKategori,
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                            color = badgeFg,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -459,7 +449,7 @@ fun ProgresItemCard(
                 text = progres.judulBacaan.ifBlank { "Bahan Bacaan" },
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = titleColor,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
@@ -472,43 +462,43 @@ fun ProgresItemCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Surface(
-                    shape = RoundedCornerShape(6.dp),
-                    color = SuccessGreen.copy(alpha = 0.12f)
+                    shape = RoundedCornerShape(50),
+                    color = SuccessGreen.copy(alpha = 0.14f)
                 ) {
                     Text(
                         text = stringResource(R.string.progres_badge_halaman, progres.halamanDicapai),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
                         color = SuccessGreen,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                     )
                 }
 
                 Surface(
-                    shape = RoundedCornerShape(6.dp),
-                    color = WarningAmber.copy(alpha = 0.12f)
+                    shape = RoundedCornerShape(50),
+                    color = WarningAmber.copy(alpha = 0.14f)
                 ) {
                     Text(
                         text = stringResource(R.string.progres_target_badge, progres.targetHarian),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
                         color = WarningAmber,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                     )
                 }
             }
 
             Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
 
-            // Ringkasan / Intisari Materi dalam Box abu-abu halus
+            // Ringkasan / Intisari Materi dalam Box biru lembut
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(
-                        color = MaterialTheme.colorScheme.surfaceVariant,
-                        shape = RoundedCornerShape(8.dp)
+                        color = if (isDark) MaterialTheme.colorScheme.surfaceVariant else IceInputFill,
+                        shape = RoundedCornerShape(12.dp)
                     )
-                    .padding(dimensionResource(R.dimen.padding_small))
+                    .padding(10.dp)
             ) {
                 Text(
                     text = progres.ringkasanMateri,
@@ -588,6 +578,7 @@ fun AddEditProgresDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        shape = RoundedCornerShape(24.dp),
         containerColor = MaterialTheme.colorScheme.surface,
         title = {
             Text(
@@ -739,6 +730,7 @@ fun AddEditProgresDialog(
         },
         confirmButton = {
             Button(
+                shape = RoundedCornerShape(50),
                 onClick = {
                     onConfirm(
                         selectedBacaanId,
