@@ -2,6 +2,7 @@ package com.example.bacalog.ui.screens.kategori
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,25 +18,20 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.FolderOpen
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -44,8 +40,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -54,6 +48,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -61,10 +57,17 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.bacalog.R
 import com.example.bacalog.data.model.KategoriDto
+import com.example.bacalog.ui.components.BacaLogGradientFab
+import com.example.bacalog.ui.components.BacaLogModuleTopBar
+import com.example.bacalog.ui.components.BacaLogSearchPillField
+import com.example.bacalog.ui.components.BacaLogSubScreenBackdrop
+import com.example.bacalog.ui.theme.BlueBadgeSoft
+import com.example.bacalog.ui.theme.NavyBrand
+import com.example.bacalog.ui.theme.RoyalBlue
+import com.example.bacalog.ui.theme.SkyBlueAccent
 import com.example.bacalog.viewmodel.KategoriUiState
 import com.example.bacalog.viewmodel.KategoriViewModel
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun KategoriListScreen(
     viewModel: KategoriViewModel,
@@ -89,185 +92,161 @@ fun KategoriListScreen(
         }
     }
 
-    Scaffold(
-        modifier = modifier.fillMaxSize(),
-        snackbarHost = { androidx.compose.material3.SnackbarHost(hostState = snackbarHostState) },
-        topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = stringResource(R.string.menu_kategori_judul),
-                        fontWeight = FontWeight.Bold
-                    )
-                },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.btn_kembali)
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    titleContentColor = MaterialTheme.colorScheme.primary
+    val isDark = isSystemInDarkTheme()
+
+    BacaLogSubScreenBackdrop(
+        backgroundResId = R.drawable.bg_edukasi_lembut,
+        modifier = modifier
+    ) {
+        Scaffold(
+            modifier = Modifier.fillMaxSize(),
+            containerColor = Color.Transparent,
+            snackbarHost = { androidx.compose.material3.SnackbarHost(hostState = snackbarHostState) },
+            topBar = {
+                BacaLogModuleTopBar(
+                    title = stringResource(R.string.menu_kategori_judul),
+                    onNavigateBack = onNavigateBack
                 )
-            )
-        },
-        floatingActionButton = {
-            FloatingActionButton(
-                onClick = { viewModel.openAddDialog() },
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
-                shape = RoundedCornerShape(dimensionResource(R.dimen.card_corner_radius))
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Add,
+            },
+            floatingActionButton = {
+                BacaLogGradientFab(
+                    onClick = { viewModel.openAddDialog() },
                     contentDescription = stringResource(R.string.fab_tambah_kategori)
                 )
             }
-        },
-        containerColor = MaterialTheme.colorScheme.background
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .padding(horizontal = dimensionResource(R.dimen.padding_medium))
-        ) {
-            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
+        ) { innerPadding ->
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+                    .padding(horizontal = dimensionResource(R.dimen.padding_medium))
+            ) {
+                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
 
-            // 1. Search Bar Pencarian Kategori
-            OutlinedTextField(
-                value = searchQuery,
-                onValueChange = { viewModel.onSearchQueryChanged(it) },
-                placeholder = { Text(stringResource(R.string.kategori_search_placeholder)) },
-                leadingIcon = {
-                    Icon(
-                        imageVector = Icons.Default.Search,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                },
-                trailingIcon = {
-                    if (searchQuery.isNotBlank()) {
-                        IconButton(onClick = { viewModel.onSearchQueryChanged("") }) {
-                            Icon(
-                                imageVector = Icons.Default.Clear,
-                                contentDescription = stringResource(R.string.desc_clear_search)
-                            )
+                // 1. Search Bar Pencarian Kategori
+                BacaLogSearchPillField(
+                    value = searchQuery,
+                    onValueChange = { viewModel.onSearchQueryChanged(it) },
+                    placeholder = stringResource(R.string.kategori_search_placeholder)
+                )
+
+                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_medium)))
+
+                // 2. Konten Sesuai UI State
+                when (val state = uiState) {
+                    is KategoriUiState.Loading -> {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                         }
                     }
-                },
-                singleLine = true,
-                shape = RoundedCornerShape(dimensionResource(R.dimen.input_corner_radius)),
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_medium)))
-
-            // 2. Konten Sesuai UI State
-            when (val state = uiState) {
-                is KategoriUiState.Loading -> {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
-                    }
-                }
-                is KategoriUiState.Empty -> {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Card(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(dimensionResource(R.dimen.padding_small)),
-                            shape = RoundedCornerShape(dimensionResource(R.dimen.card_corner_radius)),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                    is KategoriUiState.Empty -> {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
                         ) {
-                            Column(
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small)),
+                            Card(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(dimensionResource(R.dimen.padding_large))
+                                    .padding(dimensionResource(R.dimen.padding_small)),
+                                shape = RoundedCornerShape(20.dp),
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
                             ) {
-                                Icon(
-                                    imageVector = Icons.Default.FolderOpen,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.55f),
-                                    modifier = Modifier.size(56.dp)
-                                )
-                                Text(
-                                    text = if (searchQuery.isNotBlank()) stringResource(R.string.kategori_tidak_ditemukan) else stringResource(R.string.kategori_kosong_judul),
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                                Text(
-                                    text = if (searchQuery.isNotBlank()) stringResource(R.string.kategori_tidak_ditemukan_desc) else stringResource(R.string.kategori_kosong_desc),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    textAlign = TextAlign.Center
-                                )
-                            }
-                        }
-                    }
-                }
-                is KategoriUiState.Error -> {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Card(
-                            colors = CardDefaults.cardColors(
-                                containerColor = MaterialTheme.colorScheme.errorContainer
-                            ),
-                            shape = RoundedCornerShape(dimensionResource(R.dimen.card_corner_radius)),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Column(
-                                modifier = Modifier.padding(dimensionResource(R.dimen.padding_medium)),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
-                            ) {
-                                Text(
-                                    text = state.message,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onErrorContainer,
-                                    textAlign = TextAlign.Center
-                                )
-                                Button(
-                                    onClick = { viewModel.loadKategori() },
-                                    shape = RoundedCornerShape(dimensionResource(R.dimen.button_corner_radius)),
-                                    colors = ButtonDefaults.buttonColors(
-                                        containerColor = MaterialTheme.colorScheme.error
-                                    )
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small)),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(dimensionResource(R.dimen.padding_large))
                                 ) {
-                                    Text(stringResource(R.string.btn_coba_lagi))
+                                    Box(
+                                        modifier = Modifier
+                                            .size(64.dp)
+                                            .clip(CircleShape)
+                                            .background(
+                                                if (isDark) MaterialTheme.colorScheme.primaryContainer
+                                                else BlueBadgeSoft
+                                            ),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.FolderOpen,
+                                            contentDescription = null,
+                                            tint = if (isDark) SkyBlueAccent else RoyalBlue,
+                                            modifier = Modifier.size(32.dp)
+                                        )
+                                    }
+                                    Text(
+                                        text = if (searchQuery.isNotBlank()) stringResource(R.string.kategori_tidak_ditemukan) else stringResource(R.string.kategori_kosong_judul),
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        color = if (isDark) MaterialTheme.colorScheme.onSurface else NavyBrand
+                                    )
+                                    Text(
+                                        text = if (searchQuery.isNotBlank()) stringResource(R.string.kategori_tidak_ditemukan_desc) else stringResource(R.string.kategori_kosong_desc),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        textAlign = TextAlign.Center
+                                    )
                                 }
                             }
                         }
                     }
-                }
-                is KategoriUiState.Success -> {
-                    LazyColumn(
-                        modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(bottom = 88.dp),
-                        verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
-                    ) {
-                        items(state.listKategori, key = { it.id }) { kategori ->
-                            KategoriItemCard(
-                                kategori = kategori,
-                                onOpenClick = { onOpenFolder(kategori) },
-                                onEditClick = { viewModel.openEditDialog(kategori) },
-                                onDeleteClick = { viewModel.openDeleteDialog(kategori) },
-                                modifier = Modifier.animateItem()
-                            )
+                    is KategoriUiState.Error -> {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Card(
+                                colors = CardDefaults.cardColors(
+                                    containerColor = MaterialTheme.colorScheme.errorContainer
+                                ),
+                                shape = RoundedCornerShape(20.dp),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(dimensionResource(R.dimen.padding_medium)),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
+                                ) {
+                                    Text(
+                                        text = state.message,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onErrorContainer,
+                                        textAlign = TextAlign.Center
+                                    )
+                                    Button(
+                                        onClick = { viewModel.loadKategori() },
+                                        shape = RoundedCornerShape(50),
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = MaterialTheme.colorScheme.error
+                                        )
+                                    ) {
+                                        Text(stringResource(R.string.btn_coba_lagi))
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    is KategoriUiState.Success -> {
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = PaddingValues(bottom = 88.dp),
+                            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
+                        ) {
+                            items(state.listKategori, key = { it.id }) { kategori ->
+                                KategoriItemCard(
+                                    kategori = kategori,
+                                    onOpenClick = { onOpenFolder(kategori) },
+                                    onEditClick = { viewModel.openEditDialog(kategori) },
+                                    onDeleteClick = { viewModel.openDeleteDialog(kategori) },
+                                    modifier = Modifier.animateItem()
+                                )
+                            }
                         }
                     }
                 }
@@ -291,6 +270,7 @@ fun KategoriListScreen(
     if (isDeleteDialogOpen && kategoriToDelete != null) {
         AlertDialog(
             onDismissRequest = { viewModel.closeDeleteDialog() },
+            shape = RoundedCornerShape(24.dp),
             containerColor = MaterialTheme.colorScheme.surface,
             title = {
                 Text(
@@ -309,6 +289,7 @@ fun KategoriListScreen(
             confirmButton = {
                 Button(
                     onClick = { viewModel.confirmDelete() },
+                    shape = RoundedCornerShape(50),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.error
                     )
@@ -333,10 +314,15 @@ private fun KategoriItemCard(
     onDeleteClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val isDark = isSystemInDarkTheme()
+    val badgeBg = if (isDark) MaterialTheme.colorScheme.primaryContainer else BlueBadgeSoft
+    val badgeFg = if (isDark) SkyBlueAccent else RoyalBlue
+    val titleColor = if (isDark) MaterialTheme.colorScheme.onSurface else NavyBrand
+
     Card(
         onClick = onOpenClick,
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(dimensionResource(R.dimen.card_corner_radius)),
+        shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface
         ),
@@ -351,20 +337,18 @@ private fun KategoriItemCard(
                 .padding(dimensionResource(R.dimen.padding_medium)),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Icon Folder dengan latar rounded
+            // Lencana ikon folder melingkar lembut
             Box(
                 modifier = Modifier
-                    .size(dimensionResource(R.dimen.menu_icon_box_size))
-                    .background(
-                        color = MaterialTheme.colorScheme.primaryContainer,
-                        shape = RoundedCornerShape(dimensionResource(R.dimen.card_corner_radius))
-                    ),
+                    .size(48.dp)
+                    .clip(CircleShape)
+                    .background(badgeBg),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = Icons.Default.Folder,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                    tint = badgeFg,
                     modifier = Modifier.size(dimensionResource(R.dimen.icon_size_medium))
                 )
             }
@@ -380,7 +364,7 @@ private fun KategoriItemCard(
                     text = kategori.namaTopik,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = titleColor
                 )
 
                 if (!kategori.deskripsi.isNullOrBlank()) {
@@ -393,21 +377,23 @@ private fun KategoriItemCard(
 
                 // Badge Total Bahan Bacaan
                 Surface(
-                    shape = RoundedCornerShape(dimensionResource(R.dimen.button_corner_radius)),
-                    color = MaterialTheme.colorScheme.secondaryContainer
+                    shape = RoundedCornerShape(50),
+                    color = badgeBg
                 ) {
                     Text(
                         text = stringResource(R.string.total_bacaan_format, kategori.totalBacaan),
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                        fontWeight = FontWeight.Bold,
+                        color = badgeFg,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
                     )
                 }
 
                 Text(
                     text = stringResource(R.string.kategori_ketuk_buka_folder),
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary
+                    fontWeight = FontWeight.SemiBold,
+                    color = if (isDark) SkyBlueAccent else RoyalBlue
                 )
             }
 
@@ -448,6 +434,7 @@ private fun AddEditKategoriDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        shape = RoundedCornerShape(24.dp),
         containerColor = MaterialTheme.colorScheme.surface,
         title = {
             Text(
@@ -496,7 +483,8 @@ private fun AddEditKategoriDialog(
         },
         confirmButton = {
             Button(
-                onClick = { onSave(namaInput, deskripsiInput) }
+                onClick = { onSave(namaInput, deskripsiInput) },
+                shape = RoundedCornerShape(50)
             ) {
                 Text(stringResource(R.string.btn_simpan))
             }
