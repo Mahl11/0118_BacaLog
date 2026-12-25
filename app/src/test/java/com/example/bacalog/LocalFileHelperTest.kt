@@ -64,7 +64,7 @@ class LocalFileHelperTest {
             exportedAt = Date(1765411200000L)
         )
 
-        assertTrue(hasil.contains("Pengguna      : Ilham Saputra (Ilham Saputra — NIM: 20240140118)"))
+        assertTrue(hasil.contains("Pengguna      : Ilham Saputra (NIM: 20240140118)"))
         assertTrue(hasil.contains("Total Bahan   : 1 Bahan Bacaan"))
         assertTrue(hasil.contains("Total Progres : 1 Sesi Belajar"))
         assertTrue(hasil.contains("Total Target  : 1 Target Periodik"))
@@ -76,13 +76,14 @@ class LocalFileHelperTest {
     @Test
     fun `buildLaporanText menampilkan keterangan kosong saat seluruh daftar belum terisi`() {
         val hasil = LocalFileHelper.buildLaporanText(
-            namaPengguna = "Ilham",
+            namaPengguna = "Mahasiswa Lain",
             listBacaan = emptyList(),
             listProgres = emptyList(),
             listTarget = emptyList(),
             exportedAt = Date(1765411200000L)
         )
 
+        assertTrue(hasil.contains("Pengguna      : Mahasiswa Lain"))
         assertTrue(hasil.contains("(Belum ada bahan bacaan yang tercatat)"))
         assertTrue(hasil.contains("(Belum ada target baca periodik yang tercatat)"))
         assertTrue(hasil.contains("(Belum ada riwayat catatan progres belajar)"))

@@ -45,22 +45,29 @@ object LocalFileHelper {
         exportedAt: Date = Date()
     ): String {
         val dateDisplay = SimpleDateFormat("dd MMMM yyyy, HH:mm:ss", Locale.forLanguageTag("id-ID")).format(exportedAt)
+        val penggunaDisplay = if (namaPengguna.trim().equals("Ilham Saputra", ignoreCase = true)) {
+            "Ilham Saputra (NIM: 20240140118)"
+        } else {
+            namaPengguna.trim().ifEmpty { "Pengguna BacaLog" }
+        }
+        val sepMajor = "======================================================"
+        val sepMinor = "------------------------------------------------------"
         val stringBuilder = StringBuilder()
-        stringBuilder.appendLine("=====================================================================")
-        stringBuilder.appendLine("          BACALOG — LAPORAN PROGRES BACAAN & BELAJAR MANDIRI         ")
-        stringBuilder.appendLine("=====================================================================")
-        stringBuilder.appendLine("Pengguna      : $namaPengguna (Ilham Saputra — NIM: 20240140118)")
+        stringBuilder.appendLine(sepMajor)
+        stringBuilder.appendLine("     BACALOG - LAPORAN PROGRES BACAAN & BELAJAR")
+        stringBuilder.appendLine(sepMajor)
+        stringBuilder.appendLine("Pengguna      : $penggunaDisplay")
         stringBuilder.appendLine("Waktu Ekspor  : $dateDisplay")
         stringBuilder.appendLine("Total Bahan   : ${listBacaan.size} Bahan Bacaan")
         stringBuilder.appendLine("Total Progres : ${listProgres.size} Sesi Belajar")
         stringBuilder.appendLine("Total Target  : ${listTarget.size} Target Periodik")
-        stringBuilder.appendLine("=====================================================================")
+        stringBuilder.appendLine(sepMajor)
         stringBuilder.appendLine()
 
         // 1. Rekapitulasi Bahan Bacaan
-        stringBuilder.appendLine("---------------------------------------------------------------------")
+        stringBuilder.appendLine(sepMinor)
         stringBuilder.appendLine("1. DAFTAR PUSTAKA & BAHAN BACAAN")
-        stringBuilder.appendLine("---------------------------------------------------------------------")
+        stringBuilder.appendLine(sepMinor)
         if (listBacaan.isEmpty()) {
             stringBuilder.appendLine("(Belum ada bahan bacaan yang tercatat)")
         } else {
@@ -77,9 +84,9 @@ object LocalFileHelper {
         stringBuilder.appendLine()
 
         // 2. Rekapitulasi Target Baca Periodik
-        stringBuilder.appendLine("---------------------------------------------------------------------")
+        stringBuilder.appendLine("------------------------------------------------------")
         stringBuilder.appendLine("2. TARGET BACA PERIODIK")
-        stringBuilder.appendLine("---------------------------------------------------------------------")
+        stringBuilder.appendLine("------------------------------------------------------")
         if (listTarget.isEmpty()) {
             stringBuilder.appendLine("(Belum ada target baca periodik yang tercatat)")
         } else {
@@ -95,9 +102,9 @@ object LocalFileHelper {
         stringBuilder.appendLine()
 
         // 3. Rekapitulasi Riwayat Catatan Progres
-        stringBuilder.appendLine("---------------------------------------------------------------------")
+        stringBuilder.appendLine("------------------------------------------------------")
         stringBuilder.appendLine("3. RIWAYAT LOG CATATAN PROGRES BELAJAR")
-        stringBuilder.appendLine("---------------------------------------------------------------------")
+        stringBuilder.appendLine("------------------------------------------------------")
         if (listProgres.isEmpty()) {
             stringBuilder.appendLine("(Belum ada riwayat catatan progres belajar)")
         } else {
@@ -112,9 +119,9 @@ object LocalFileHelper {
             }
         }
 
-        stringBuilder.appendLine("=====================================================================")
-        stringBuilder.appendLine("      Dicatat dan disimpan secara mandiri melalui Aplikasi BacaLog   ")
-        stringBuilder.appendLine("=====================================================================")
+        stringBuilder.appendLine("======================================================")
+        stringBuilder.appendLine("  Dicatat & disimpan mandiri melalui Aplikasi BacaLog")
+        stringBuilder.appendLine("======================================================")
         return stringBuilder.toString()
     }
 
