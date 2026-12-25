@@ -75,6 +75,7 @@ import com.example.bacalog.ui.components.BacaLogBottomBar
 import com.example.bacalog.ui.components.BacaLogScreenBackdrop
 import com.example.bacalog.ui.components.BacaLogSectionTitle
 import com.example.bacalog.ui.components.BacaLogStatusBarStyle
+import com.example.bacalog.ui.components.BacaLogTopBarIconAction
 import com.example.bacalog.ui.components.BacaLogWordmark
 import com.example.bacalog.ui.components.MenuCard
 import com.example.bacalog.ui.components.StatistikCard
@@ -139,17 +140,34 @@ fun HomeScreen(
             modifier = Modifier.fillMaxSize(),
             containerColor = Color.Transparent,
             topBar = {
-                Box(
+                Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .statusBarsPadding()
-                        .padding(horizontal = 18.dp, vertical = 6.dp)
+                        .padding(horizontal = 18.dp, vertical = 6.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     BacaLogWordmark(
                         prefixColor = if (isDark) Color.White else NavyBrand,
                         suffixColor = if (isDark) SkyBlueAccent else RoyalBlue,
                         fontSize = 25.sp
                     )
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        BacaLogTopBarIconAction(
+                            icon = Icons.Default.Folder,
+                            contentDescription = stringResource(R.string.menu_kategori_judul),
+                            onClick = { onNavigate(Screen.Kategori.route) }
+                        )
+                        BacaLogTopBarIconAction(
+                            icon = Icons.Default.Description,
+                            contentDescription = stringResource(R.string.menu_laporan_judul),
+                            onClick = { onNavigate(Screen.Laporan.route) }
+                        )
+                    }
                 }
             },
             bottomBar = {
@@ -177,7 +195,7 @@ fun HomeScreen(
                             end = 16.dp,
                             bottom = 16.dp
                         ),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     // 1. Banner Hero Bergelombang sesuai desain Dasbor BacaLog Modern (tinggi stabil sejak frame pertama)
                     val heroAlpha by animateFloatAsState(
@@ -200,7 +218,7 @@ fun HomeScreen(
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(start = 18.dp, top = 44.dp, end = 18.dp, bottom = 14.dp)
+                                    .padding(start = 18.dp, top = 46.dp, end = 18.dp, bottom = 14.dp)
                             ) {
                                 val greeting = if (!namaPengguna.isNullOrBlank()) {
                                     stringResource(R.string.dashboard_salam_personal, namaPengguna!!)
@@ -222,7 +240,7 @@ fun HomeScreen(
                                     color = Color.White.copy(alpha = 0.92f),
                                     modifier = Modifier.fillMaxWidth(0.62f)
                                 )
-                                Spacer(modifier = Modifier.height(14.dp))
+                                Spacer(modifier = Modifier.height(12.dp))
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.spacedBy(10.dp)
