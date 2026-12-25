@@ -1,9 +1,7 @@
 package com.example.bacalog.ui.screens.home
 
-import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -58,11 +56,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
@@ -100,6 +100,7 @@ fun HomeScreen(
     val activeTargetSummary by homeViewModel.activeTargetSummary.collectAsState()
     val weeklyProgress by homeViewModel.weeklyProgress.collectAsState()
     val isLoading by homeViewModel.isLoading.collectAsState()
+    val isManualRefreshing by homeViewModel.isManualRefreshing.collectAsState()
     val errorMessage by homeViewModel.errorMessage.collectAsState()
     val isDark = isSystemInDarkTheme()
 
@@ -159,11 +160,12 @@ fun HomeScreen(
             }
         ) { innerPadding ->
             PullToRefreshBox(
-                isRefreshing = isLoading,
-                onRefresh = { homeViewModel.loadStatistik() },
+                isRefreshing = isManualRefreshing,
+                onRefresh = { homeViewModel.refreshManual() },
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding)
+                    .clipToBounds()
             ) {
                 Column(
                     modifier = Modifier
@@ -177,13 +179,17 @@ fun HomeScreen(
                         ),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    // 1. Banner Hero Bergelombang sesuai desain Dasbor BacaLog Modern
-                    AnimatedVisibility(
-                        visible = isHeroVisible,
-                        enter = fadeIn(animationSpec = tween(320)) +
-                            slideInVertically(initialOffsetY = { -it / 8 }, animationSpec = tween(320))
+                    // 1. Banner Hero Bergelombang sesuai desain Dasbor BacaLog Modern (tinggi stabil sejak frame pertama)
+                    val heroAlpha by animateFloatAsState(
+                        targetValue = if (isHeroVisible) 1f else 0f,
+                        animationSpec = tween(280),
+                        label = "hero_alpha"
+                    )
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .graphicsLayer { alpha = heroAlpha }
                     ) {
-                        Box(modifier = Modifier.fillMaxWidth()) {
                             Image(
                                 painter = painterResource(id = R.drawable.bg_hero_banner),
                                 contentDescription = null,
@@ -276,7 +282,6 @@ fun HomeScreen(
                                 }
                             }
                         }
-                    }
 
                     if (!errorMessage.isNullOrBlank()) {
                         Card(
