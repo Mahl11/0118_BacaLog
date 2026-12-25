@@ -35,8 +35,16 @@ class HomeViewModel(private val apiService: ApiService) : ViewModel() {
     private val _isLoading = MutableStateFlow(false)
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
 
+    private val _isManualRefreshing = MutableStateFlow(false)
+    val isManualRefreshing: StateFlow<Boolean> = _isManualRefreshing.asStateFlow()
+
     private val _errorMessage = MutableStateFlow<String?>(null)
     val errorMessage: StateFlow<String?> = _errorMessage.asStateFlow()
+
+    fun refreshManual() {
+        _isManualRefreshing.value = true
+        loadStatistik()
+    }
 
     fun loadStatistik() {
         _isLoading.value = true
@@ -89,6 +97,7 @@ class HomeViewModel(private val apiService: ApiService) : ViewModel() {
                 _errorMessage.value = "Gagal memuat ringkasan belajar. Periksa koneksi server Anda."
             } finally {
                 _isLoading.value = false
+                _isManualRefreshing.value = false
             }
         }
     }
@@ -100,5 +109,6 @@ class HomeViewModel(private val apiService: ApiService) : ViewModel() {
         _weeklyProgress.value = WeeklyProgressHelper.buildLast7Days(emptyList())
         _errorMessage.value = null
         _isLoading.value = false
+        _isManualRefreshing.value = false
     }
 }
