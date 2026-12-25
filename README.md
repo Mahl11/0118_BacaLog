@@ -30,7 +30,7 @@ Aplikasi ini menggunakan arsitektur **MVVM (Model-View-ViewModel)** dengan **Nav
 |  7  | Modul CRUDS 4 — Target Baca Periodik              |      Selesai      |    Pertemuan 12    |
 |  8  | Modul CRUDS 5 — Profil & Catatan Fokus Belajar    |      Selesai      |    Pertemuan 13    |
 |  9  | Simpan & Baca File Lokal (.txt & PDF In-App)      |      Selesai      |    Pertemuan 14    |
-| 10  | Pengujian Menyeluruh & Finalisasi Responsi        |    Siap Diuji     | Pertemuan 15 (UAS) |
+| 10  | Pengujian Menyeluruh & Finalisasi Responsi        |      Selesai      | Pertemuan 15–16 (UAS) |
 
 ---
 
@@ -42,10 +42,10 @@ Aplikasi ini menggunakan arsitektur **MVVM (Model-View-ViewModel)** dengan **Nav
 | **Pertemuan 10** | 29 November – 3 Desember 2026 | Poles UI/UX hasil uji emulator, implementasi lampiran & pembaca PDF lokal in-app (`LocalPdfHelper` + `PdfViewerScreen` via `PdfRenderer` maks. 50 MB, auto-isi metadata, zoom, & catat progres cepat), navigasi foldering kategori 1 tingkat, popup tambah kategori baru, penyempurnaan palet Dark Mode & mikro-animasi Compose (`NavHost`, `animateIntAsState`, pegas grafik, `Crossfade`, `animateItem`), serta penyelarasan SRS v1.1. | `7ef7d93`, `6508f03`, `85560a6`, `570b951`, `79893ba`, `b13e881`, `0887728`, `9006056`, `1e4b189`, `c17ecea`, `369e461`, `d02b97f`, `3d84b88` |
 | **Pertemuan 11** | 11–12 Desember 2026 | Ekstraksi `buildLaporanText` dan validasi anti-traversal `isValidReportFileName` pada `LocalFileHelper`, penguatan validasi `ValidationUtils` + seluruh ViewModel & dialog Target, pembaruan antarmuka `LoginScreen`, `RegisterScreen`, dan `HomeScreen` sesuai desain UI BacaLog terbaru, penambahan preview screenshot emulator (`screenshots/`), serta unit test JUnit 4 (`16/16` lulus). | `c068d2f`, `688c003`, `3bc412d`, `c9a00cf`, `cc9c6dd`, `4546645`, `6e92ab1`, `4cb8162`, `325e2b2`, `2799b50`, `a34d4af`, `5fda6ea`, `e6c9d24`, `0656697`, `5e96cdf`, `1c874cd` |
 | **Pertemuan 12** | 13–14 Desember 2026 | Penambahan komponen sublayar seragam di `BacaLogDesignComponents.kt` (`BacaLogSubScreenBackdrop`, `BacaLogModuleTopBar`, `BacaLogTopBarIconAction`, `BacaLogSearchPillField`, `BacaLogGradientFab`, `BacaLogFilterChip`), penyelarasan antarmuka seluruh 7 layar modul tersisa (`KategoriListScreen`, `BacaanListScreen`, `PdfViewerScreen`, `ProgresListScreen`, `TargetListScreen`, `ProfilScreen`, `LaporanLokalScreen`) ke gaya BacaLog Modern, penambahan screenshot preview emulator modul (`screenshots/`), serta verifikasi build & unit test JUnit 4 (`16/16` lulus). | `311074e`, `d197395`, `e6aadab`, `d9a05bc`, `e2bd236` |
-| **Pertemuan 13** | Desember 2026       | _Akan diperbarui sesuai progres mingguan bulan Desember._                                                                                                                                                                                                                                                                            | -                                                                                                                                                        |
-| **Pertemuan 14** | Desember 2026       | _Akan diperbarui sesuai progres mingguan bulan Desember._                                                                                                                                                                                                                                                                            | -                                                                                                                                                        |
-| **Pertemuan 15** | Desember 2026       | _Akan diperbarui sesuai progres mingguan bulan Desember._                                                                                                                                                                                                                                                                            | -                                                                                                                                                        |
-| **Pertemuan 16** | Desember 2026       | _Akan diperbarui sesuai progres mingguan bulan Desember._                                                                                                                                                                                                                                                                            | -                                                                                                                                                        |
+| **Pertemuan 13** | 15–21 Desember 2026 | Audit kepatuhan pedoman PAM (100% Compose, Single-Activity, tanpa Room DB, & *zero hardcode*), verifikasi visibilitas `PUBLIC` kedua repositori, serta pemutakhiran screenshot modul. | `2e37d72` |
+| **Pertemuan 14** | 22–25 Desember 2026 | Uji end-to-end live di Android Emulator dengan MySQL (`3306`) & REST API (`5000`), uji kasus validasi negatif input/overflow, serta uji lampiran & pembaca PDF lokal in-app (215 halaman). | `8732f1a`, `b8bdf6b` |
+| **Pertemuan 15** | 25 Desember 2026 | Penyempurnaan UX hasil uji live (*pull-to-refresh* Beranda, tinggi stabil banner + `clipToBounds`, perapihan laporan `.txt` di `LocalFileHelper`, & reset error dialog PDF), uji Light/Dark Mode, serta pembaruan screenshot data terisi. | `fee1875`, `0f68537`, `cbe24bb` |
+| **Pertemuan 16** | 25–29 Desember 2026 | Verifikasi final **16/16 unit test JUnit 4 lulus**, verifikasi **39/39 smoke test API lulus**, serta finalisasi `README.md` menjelang pengumpulan Project Akhir. | _(lihat HEAD `main`)_ |
 
 ---
 
@@ -80,6 +80,6 @@ Aplikasi ini menggunakan arsitektur **MVVM (Model-View-ViewModel)** dengan **Nav
 | :---: | :---: | :---: |
 | ![Kategori](screenshots/04_kategori.png) | ![Bacaan](screenshots/05_bacaan.png) | ![Progres](screenshots/06_progres.png) |
 
-| Target Baca | Profil & Fokus | Laporan Lokal (.txt) |
-| :---: | :---: | :---: |
-| ![Target](screenshots/07_target.png) | ![Profil](screenshots/08_profil.png) | ![Laporan](screenshots/09_laporan.png) |
+| Target Baca | Profil & Fokus | Laporan Lokal (.txt) | Pembaca PDF In-App |
+| :---: | :---: | :---: | :---: |
+| ![Target](screenshots/07_target.png) | ![Profil](screenshots/08_profil.png) | ![Laporan](screenshots/09_laporan.png) | ![PDF Viewer](screenshots/10_pdf_viewer.png) |
