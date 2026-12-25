@@ -460,7 +460,12 @@ fun PdfViewerScreen(
     if (isProgresDialogOpen) {
         val activePageNumber = currentPageIndex + 1
         AlertDialog(
-            onDismissRequest = { if (!isSavingProgres) isProgresDialogOpen = false },
+            onDismissRequest = {
+                if (!isSavingProgres) {
+                    viewModel.clearError()
+                    isProgresDialogOpen = false
+                }
+            },
             shape = RoundedCornerShape(24.dp),
             containerColor = MaterialTheme.colorScheme.surface,
             title = {
@@ -489,7 +494,10 @@ fun PdfViewerScreen(
 
                     OutlinedTextField(
                         value = ringkasanInput,
-                        onValueChange = { ringkasanInput = it },
+                        onValueChange = {
+                            ringkasanInput = it
+                            viewModel.clearError()
+                        },
                         label = { Text(stringResource(R.string.progres_ringkasan_label)) },
                         placeholder = { Text(stringResource(R.string.pdf_viewer_ringkasan_hint)) },
                         minLines = 3,
@@ -531,7 +539,10 @@ fun PdfViewerScreen(
             dismissButton = {
                 TextButton(
                     enabled = !isSavingProgres,
-                    onClick = { isProgresDialogOpen = false }
+                    onClick = {
+                        viewModel.clearError()
+                        isProgresDialogOpen = false
+                    }
                 ) {
                     Text(text = stringResource(R.string.btn_batal))
                 }
