@@ -45,7 +45,7 @@ Aplikasi ini menggunakan arsitektur **MVVM (Model-View-ViewModel)** dengan **Nav
 | **Pertemuan 13** | 15–21 Desember 2026 | Audit kepatuhan pedoman PAM (100% Compose, Single-Activity, tanpa Room DB, & *zero hardcode*), verifikasi visibilitas `PUBLIC` kedua repositori, serta pemutakhiran screenshot modul. | `2e37d72` |
 | **Pertemuan 14** | 22–25 Desember 2026 | Uji end-to-end live di Android Emulator dengan MySQL (`3306`) & REST API (`5000`), uji kasus validasi negatif input/overflow, serta uji lampiran & pembaca PDF lokal in-app (215 halaman). | `8732f1a`, `b8bdf6b` |
 | **Pertemuan 15** | 25 Desember 2026 | Penyempurnaan UX hasil uji live (*pull-to-refresh* Beranda, tinggi stabil banner + `clipToBounds`, perapihan laporan `.txt` di `LocalFileHelper`, & reset error dialog PDF), uji Light/Dark Mode, serta pembaruan screenshot data terisi. | `fee1875`, `0f68537`, `cbe24bb` |
-| **Pertemuan 16** | 25–29 Desember 2026 | Verifikasi final **16/16 unit test JUnit 4 lulus**, verifikasi **39/39 smoke test API lulus**, serta finalisasi `README.md` menjelang pengumpulan Project Akhir. | _(lihat HEAD `main`)_ |
+| **Pertemuan 16** | 25–29 Desember 2026 | Verifikasi final **16/16 unit test JUnit 4 lulus**, verifikasi **39/39 smoke test API lulus**, pembaruan Beranda & pratinjau screenshot, serta finalisasi `README.md` menjelang pengumpulan Project Akhir. | `5103566`, `818f036`, `fb24add`, `3f3814a` |
 
 ---
 
