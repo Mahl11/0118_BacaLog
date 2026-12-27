@@ -62,12 +62,24 @@ class LaporanViewModel(
         _isExporting.value = true
         viewModelScope.launch {
             try {
-                val profil = profilRepository.getProfil().getOrNull()
-                val namaUser = profil?.nama ?: "Pengguna BacaLog"
+                val profilResult = profilRepository.getProfil()
+                val bacaanResult = bacaanRepository.getBacaanList()
+                val progresResult = progresRepository.getProgresList()
+                val targetResult = targetRepository.getTargetList()
 
-                val listBacaan = bacaanRepository.getBacaanList().getOrDefault(emptyList())
-                val listProgres = progresRepository.getProgresList().getOrDefault(emptyList())
-                val listTarget = targetRepository.getTargetList().getOrDefault(emptyList())
+                val firstFailure = listOf(profilResult, bacaanResult, progresResult, targetResult)
+                    .firstOrNull { it.isFailure }
+                if (firstFailure != null) {
+                    val reason = firstFailure.exceptionOrNull()?.message
+                        ?: "Gagal terhubung ke server. Periksa koneksi server Anda."
+                    _snackbarMessage.value = "Gagal mengekspor laporan: $reason"
+                    return@launch
+                }
+
+                val namaUser = profilResult.getOrNull()?.nama ?: "Pengguna BacaLog"
+                val listBacaan = bacaanResult.getOrDefault(emptyList())
+                val listProgres = progresResult.getOrDefault(emptyList())
+                val listTarget = targetResult.getOrDefault(emptyList())
 
                 val result = LocalFileHelper.exportLaporanTxt(
                     context = appContext,
